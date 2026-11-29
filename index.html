@@ -65,23 +65,26 @@
 
   /* ---------- cards ---------- */
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:0 16px 12px}
-  .cardTop{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;row-gap:6px}
-  .cardTop h2{font-size:14px;font-weight:800;letter-spacing:-.03em;flex:0 0 auto}
+  .cardTop{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:nowrap}
+  .cardTop h2{font-size:14px;font-weight:800;letter-spacing:-.03em;flex:1 1 auto;min-width:0;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .cardTop .opt{margin-left:auto;font-size:11px;font-weight:700;color:var(--mute)}
+  /* [붙여넣기] [지우기] — 두 버튼을 항상 나란히 고정 */
+  .cardActs{margin-left:auto;display:flex;align-items:center;gap:6px;flex:0 0 auto}
   .hint{font-size:12px;color:var(--sub);line-height:1.5;margin:-4px 0 9px}
-  .mini{border:1px solid var(--line);background:#fff;border-radius:9px;height:28px;padding:0 10px;
-    font-size:11.5px;font-weight:700;color:var(--sub)}
-  .mini:active{background:#F4F5F8}
-  .pasteBtn{margin-left:auto;display:flex;align-items:center;gap:5px;height:32px;padding:0 11px;
+  .pasteBtn{display:flex;align-items:center;gap:4px;height:32px;padding:0 10px;
     border:1px solid var(--brand-line);background:var(--brand-s);color:var(--brand-d);
     border-radius:9px;font-size:12px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
   .pasteBtn:active{background:#E2E9FF}
-  .pasteBtn svg{width:13px;height:13px}
-  .clearBtn{display:inline-flex;align-items:center;gap:3px;height:28px;padding:0 9px;margin-left:auto;
+  .pasteBtn svg{width:13px;height:13px;flex:0 0 auto}
+  .clearBtn{display:inline-flex;align-items:center;gap:3px;height:32px;padding:0 9px;
     border:1px solid var(--line);background:#fff;border-radius:9px;
-    font-size:11.5px;font-weight:800;letter-spacing:-.02em;color:var(--sub);white-space:nowrap}
+    font-size:12px;font-weight:800;letter-spacing:-.02em;color:var(--sub);white-space:nowrap}
   .clearBtn:active{background:#F2F4F8;color:var(--ink)}
-  .clearBtn svg{width:9px;height:9px;opacity:.8}
+  .clearBtn svg{width:10px;height:10px;flex:0 0 auto;opacity:.8}
+  /* 텍스트가 없으면 흐리게(비활성), 있으면 활성 — 자리는 항상 지킨다 */
+  .clearBtn[disabled]{opacity:.4;background:#F7F8FA;border-color:var(--line2);color:var(--mute);cursor:default}
+  .clearBtn[disabled]:active{background:#F7F8FA;color:var(--mute)}
 
   textarea#inpText,textarea#inpTextB{width:100%;min-height:136px;border:1px solid var(--line);border-radius:12px;
     background:#F8F9FC;padding:12px;font-family:inherit;font-size:13.5px;line-height:1.6;color:var(--ink);
@@ -115,15 +118,17 @@
   .tagA{background:#EDF1FF;color:var(--brand-d)}
   .tagB{background:#FFF0E8;color:#A34A0A}
 
-  /* ---------- purpose chips ---------- */
-  .purposes{display:flex;flex-wrap:wrap;gap:7px}
-  .pChip{position:relative;height:38px;padding:0 13px;border:1px solid var(--line);background:#fff;border-radius:11px;
-    font-size:12.8px;font-weight:800;letter-spacing:-.025em;color:var(--body);transition:all .12s}
+  /* ---------- purpose chips (v3.2: 3열 고정 = 2줄 고정) ---------- */
+  .purposes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  .pChip{position:relative;display:flex;align-items:center;justify-content:center;gap:5px;
+    width:100%;min-width:0;height:38px;padding:0 5px;border:1px solid var(--line);background:#fff;border-radius:11px;
+    font-size:12.3px;font-weight:800;letter-spacing:-.03em;color:var(--body);white-space:nowrap;
+    transition:border-color .12s,background .12s,color .12s}
   .pChip:active{background:#F4F6FA}
   .pChip[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-s);color:var(--brand-d);
     box-shadow:0 0 0 1px var(--brand) inset}
-  .pChip[aria-pressed="true"]::after{content:"";display:inline-block;width:5px;height:5px;border-radius:3px;
-    background:var(--brand);margin-left:6px;vertical-align:middle;margin-bottom:2px}
+  .pChip[aria-pressed="true"]::after{content:"";display:block;width:5px;height:5px;border-radius:3px;
+    background:var(--brand);flex:0 0 auto}
 
   .fineprint{font-size:11px;line-height:1.6;color:var(--mute);margin:4px 22px 0;letter-spacing:-.01em}
 
@@ -177,7 +182,7 @@
   .pRows{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin:0 16px 12px}
   .pRow{display:flex;align-items:center;gap:9px;padding:11px 14px;border-top:1px solid var(--line2)}
   .pRow:first-child{border-top:0}
-  .pRow .nm{font-size:13px;font-weight:800;color:var(--ink);letter-spacing:-.02em;flex:none;min-width:96px}
+  .pRow .nm{font-size:13px;font-weight:800;color:var(--ink);letter-spacing:-.02em;flex:none;width:94px;line-height:1.35}
   .pRow .rs{font-size:11.5px;color:var(--sub);line-height:1.4;flex:1;min-width:0}
   .pRow.on{background:#F5F8FF}
   .pRow.on .nm{color:var(--brand-d)}
@@ -216,7 +221,19 @@
   .trapBtn[aria-expanded="true"]{box-shadow:inset 0 0 0 1px rgba(206,43,30,.3)}
   .warnPanel{margin-top:12px;border:1px solid #F3DAD6;border-radius:12px;background:#FFFDFC;overflow:hidden}
   .warnPanel[hidden]{display:none}
-  .wpHead{display:flex;gap:5px;padding:8px 11px;background:#FFF6F4;border-bottom:1px solid #F7E3DF}
+  .wpHead{display:flex;gap:5px;padding:8px 11px;background:#F7F8FB;border-bottom:1px solid var(--line2)}
+  /* v3.2: 패널 안은 두 묶음만 — 🔴 추가 비용·A/S 주의 / 🟡 사양 확인 */
+  .wpGroup{border-top:1px solid #F7E3DF}
+  .wpGroup:first-of-type{border-top:0}
+  .wpHead + .wpGroup{border-top:0}
+  .wpGroupHead{display:flex;align-items:center;gap:6px;padding:8px 11px;
+    font-size:11.3px;font-weight:900;letter-spacing:-.02em}
+  .wpGroupHead .n{margin-left:auto;font-size:10.5px;font-weight:900;border:1px solid;border-radius:6px;
+    padding:1px 6px;background:#fff;line-height:1.45}
+  .wpGroupHead.cost{background:#FFF6F4;color:#9E2015}
+  .wpGroupHead.cost .n{color:var(--l4);border-color:#F3DAD6}
+  .wpGroupHead.spec{background:#FFFAEE;color:#7A4708}
+  .wpGroupHead.spec .n{color:var(--l3);border-color:#F6E3C4}
   .wpTag{font-size:10px;font-weight:900;letter-spacing:-.01em;color:var(--mute);background:#fff;
     border:1px solid var(--line);border-radius:6px;padding:2px 6px}
   .wpTag.danger{color:var(--l4);border-color:#F3DAD6;background:#FDECEA}
@@ -225,7 +242,7 @@
   .wpTag.who.A{color:var(--brand-d);border-color:var(--brand-line);background:#EDF1FF}
   .wpTag.who.B{color:#A34A0A;border-color:#F6DCC8;background:#FFF0E8}
   .wpItem{display:flex;gap:8px;padding:10px 11px;border-top:1px solid var(--line2)}
-  .wpHead + .wpItem{border-top:0}
+  .wpGroupHead + .wpItem{border-top:0}
   .wpItem svg{width:14px;height:14px;flex:none;margin-top:2px}
   .wpItem.danger svg{color:var(--l4)}
   .wpItem.warn svg{color:var(--l3)}
@@ -312,8 +329,10 @@
   @media (max-width:374px){
     .cardTop{gap:6px}
     .cardTop h2{font-size:13px}
+    .cardActs{gap:5px}
     .clearBtn{padding:0 8px}
     .pasteBtn{padding:0 9px}
+    .pChip{font-size:12px;padding:0 3px}
   }
 
   @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
@@ -351,24 +370,26 @@
       <div class="card" id="cardA">
         <div class="cardTop">
           <span class="tagA hidden" id="tagA">A</span>
-          <h2 id="hA">상품 설명 붙여넣기</h2>
-          <button class="clearBtn hidden" id="btnClearA" type="button" aria-label="상품 설명 지우기">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-            지우기
-          </button>
-          <button class="pasteBtn" id="btnPaste" type="button" aria-label="복사한 내용 붙여넣기">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="4" rx="1.4"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/></svg>
-            붙여넣기
-          </button>
+          <h2 id="hA">상품 설명</h2>
+          <div class="cardActs">
+            <button class="pasteBtn" id="btnPaste" type="button" aria-label="복사한 내용 붙여넣기">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="4" rx="1.4"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/></svg>
+              붙여넣기
+            </button>
+            <button class="clearBtn" id="btnClearA" type="button" aria-label="상품 설명 지우기" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+              지우기
+            </button>
+          </div>
         </div>
         <textarea id="inpText" placeholder="예) 삼성 갤럭시북5 프로 NT960QHA-K51AG 16인치 인텔 울트라5 16GB 1TB 윈도우11홈 …"></textarea>
         <div class="smpRow">
           <span class="smpLabel">샘플</span>
-          <button class="smp" id="smpNaver" type="button">네이버</button>
-          <button class="smp" id="smpDanawa" type="button">다나와</button>
-          <button class="smp" id="smpCoupang" type="button">쿠팡 함정</button>
+          <button class="smp" id="smpNaver" type="button">갤럭시북5</button>
+          <button class="smp" id="smpDanawa" type="button">사무·인강</button>
           <button class="smp" id="smpMac" type="button">M4 맥북</button>
-          <button class="smp" id="smpI7" type="button">i7만 적힘</button>
+          <button class="smp" id="smpGaming" type="button">게이밍</button>
+          <button class="smp" id="smpCoupang" type="button">주의 상품</button>
         </div>
         <div class="priceRow">
           <span class="pl">판매가</span>
@@ -382,12 +403,17 @@
       <div class="card hidden" id="cardB">
         <div class="cardTop">
           <span class="tagB">B</span>
-          <h2>비교할 상품</h2>
-          <button class="clearBtn hidden" id="btnClearB" type="button" aria-label="B 상품 설명 지우기">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-            지우기
-          </button>
-          <button class="mini" id="btnPasteB" type="button">붙여넣기</button>
+          <h2>상품 설명</h2>
+          <div class="cardActs">
+            <button class="pasteBtn" id="btnPasteB" type="button" aria-label="B 상품 설명 붙여넣기">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="4" rx="1.4"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/></svg>
+              붙여넣기
+            </button>
+            <button class="clearBtn" id="btnClearB" type="button" aria-label="B 상품 설명 지우기" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+              지우기
+            </button>
+          </div>
         </div>
         <textarea id="inpTextB" placeholder="두 번째 노트북의 판매 페이지 글을 붙여넣으세요"></textarea>
         <div class="priceRow">
@@ -502,29 +528,25 @@
   };
 
   /* =========================================================
-     용도 8종
+     용도 6종 (v3.2: 사무+인강 통합, 코딩+AI 통합 — 3열×2줄 고정)
      ========================================================= */
   const PURPOSES = [
-    { k: 'office',  n: '사무·엑셀',        s: '사무',      w: { cpu: .24, ram: .26, ssd: .14, gpu: .02, disp: .14, weight: .12, batt: .10 } },
-    { k: 'student', n: '대학생·인강',      s: '인강',      w: { cpu: .20, ram: .18, ssd: .12, gpu: .02, disp: .20, weight: .18, batt: .12 } },
-    { k: 'coding',  n: '코딩·데이터',      s: '코딩',      w: { cpu: .30, ram: .28, ssd: .20, gpu: .02, disp: .10, weight: .06, batt: .04 } },
-    { k: 'lol',     n: '롤·가벼운 게임',   s: '롤',        w: { cpu: .22, ram: .16, ssd: .14, gpu: .26, disp: .14, weight: .05, batt: .03 } },
-    { k: 'aaa',     n: '배그·고사양 게임', s: '고사양 게임', w: { cpu: .24, ram: .14, ssd: .14, gpu: .36, disp: .10, weight: .02, batt: 0 } },
-    { k: 'edit',    n: '영상편집·디자인',  s: '영상편집',  w: { cpu: .26, ram: .22, ssd: .16, gpu: .20, disp: .14, weight: .02, batt: 0 } },
-    { k: 'ai',      n: 'AI·딥러닝',        s: 'AI',        w: { cpu: .20, ram: .26, ssd: .18, gpu: .32, disp: .04, weight: 0, batt: 0 } },
-    { k: 'travel',  n: '출장·휴대용',      s: '휴대',    w: { cpu: .14, ram: .14, ssd: .10, gpu: 0, disp: .14, weight: .34, batt: .14 } }
+    { k: 'office',  n: '사무·인강',        s: '사무',  c: '사무·인강',  w: { cpu: .22, ram: .22, ssd: .13, gpu: .02, disp: .17, weight: .15, batt: .11 } },
+    { k: 'coding',  n: '코딩·AI',          s: '코딩',  c: '코딩·AI',    w: { cpu: .27, ram: .27, ssd: .19, gpu: .10, disp: .07, weight: .05, batt: .05 } },
+    { k: 'lol',     n: '롤·가벼운 게임',   s: '롤',    c: '롤·게임',    w: { cpu: .22, ram: .16, ssd: .14, gpu: .26, disp: .14, weight: .05, batt: .03 } },
+    { k: 'aaa',     n: '배그·고사양 게임', s: '고사양', c: '배그·고사양', w: { cpu: .24, ram: .14, ssd: .14, gpu: .36, disp: .10, weight: .02, batt: 0 } },
+    { k: 'edit',    n: '영상편집·디자인',  s: '영상',  c: '영상편집',   w: { cpu: .26, ram: .22, ssd: .16, gpu: .20, disp: .14, weight: .02, batt: 0 } },
+    { k: 'travel',  n: '출장·휴대용',      s: '휴대',  c: '출장·휴대',  w: { cpu: .14, ram: .14, ssd: .10, gpu: 0, disp: .14, weight: .34, batt: .14 } }
   ];
   const PUR = {};
   PURPOSES.forEach(p => PUR[p.k] = p);
 
   const FIT_REASON = {
-    office:  ['엑셀 대용량 파일도 거뜬해요', '엑셀·문서·화상회의 무난해요', '문서 여러 개면 조금 버벅여요', '엑셀과 크롬을 같이 쓰기 힘들어요'],
-    student: ['인강·과제·멀티태스킹까지 여유로워요', '인강 보면서 과제하기 좋아요', '인강은 되지만 여러 개 켜면 느려요', '인강 하나 겨우 되는 수준이에요'],
-    coding:  ['도커·IDE 여러 개도 여유로워요', '간단한 코딩·데이터 분석은 무난해요', 'IDE 하나는 되지만 빌드는 느려요', '개발 도구 돌리기 버거워요'],
+    office:  ['엑셀·인강·문서를 한 번에 켜도 여유로워요', '엑셀·인강·문서 작업에 무난해요', '문서 여러 개면 조금 버벅여요', '엑셀과 크롬을 같이 쓰기 힘들어요'],
+    coding:  ['도커·IDE 여러 개, AI 모델 실습까지 여유로워요', '간단한 코딩·데이터 분석·AI 실습은 무난해요', 'IDE 하나는 되지만 빌드·학습은 느려요', '개발 도구·AI 실습 돌리기 버거워요'],
     lol:     ['롤·발로란트 높은 옵션도 부드러워요', '롤·발로란트는 충분해요', '롤은 되지만 옵션을 낮춰야 해요', '롤도 끊길 수 있어요'],
     aaa:     ['배그·최신 게임도 높은 옵션 가능해요', '배그 중간 옵션까지 괜찮아요', '배그는 옵션을 크게 낮춰야 해요', '외장그래픽이 없어 고사양 게임은 무리예요'],
     edit:    ['4K 편집·색보정도 버팁니다', 'FHD 편집·가벼운 디자인까지 돼요', '짧은 영상 컷편집 정도예요', '영상 편집에는 부족해요'],
-    ai:      ['GPU로 학습·추론을 돌릴 만해요', '소규모 모델 실습은 가능해요', 'GPU 메모리가 작아 실습이 느려요', '외장 GPU가 없어 딥러닝은 어려워요'],
     travel:  ['1.2kg 이하라 매일 들고 다녀도 편해요', '가벼운 편이라 휴대가 무난해요', '조금 무거워 가끔 들고 다닐 만해요', '매일 들고 다니기엔 무거워요']
   };
   function fitReason(k, lv){
@@ -1225,7 +1247,7 @@
     const traps = [];
     const addTrap = (level, key, title, text) => traps.push({ level: level, key: key, title: title, text: text });
 
-    /* ---------- 함정 ---------- */
+    /* ---------- 주의 항목 ---------- */
     if(osKind === 'none'){
       addTrap('danger', 'os', '윈도우가 없어요', '윈도우 11 정품 15~20만원과 설치 1~2시간이 더 들어요. 학교·회사 계정으로 무료 설치가 되는 경우도 있어요.');
     } else if(!osKnown){
@@ -1254,9 +1276,9 @@
     }
     if(stor.kind === 'hdd') addTrap('danger', 'hdd', 'HDD(하드디스크)', 'SSD보다 5~10배 느려요. 부팅과 프로그램 실행이 답답해요.');
     if(stor.changed){
-      addTrap('danger', 'changed', '개봉·교체 상품', '판매자가 새 제품을 열어 SSD를 바꿔 끼운 구성변경 상품이에요. 제조사 무상 A/S가 거절될 수 있으니 판매자 보증 조건을 확인하세요.');
+      addTrap('danger', 'changed', '임의 개봉·부품 교체', '판매자가 새 제품을 임의로 열어 부품(SSD 등)을 바꿔 끼운 구성변경 상품이에요. 제조사 무상 A/S가 거절될 수 있으니 판매자 보증 조건을 확인하세요.');
     } else if(stor.added){
-      addTrap('warn', 'added', 'SSD 추가 장착 상품', '본체를 열어 SSD를 추가한 상품이에요. A/S 조건이 달라질 수 있어요.');
+      addTrap('warn', 'added', '부품 추가 장착(개봉)', '본체를 열어 SSD 같은 부품을 더 넣은 상품이에요. A/S 조건이 달라질 수 있어요.');
     }
 
     if(nit && nit <= 250) addTrap('warn', 'nit', '밝기 ' + nit + 'nit', '실내는 괜찮지만 카페 창가·야외에서는 화면이 어두워요. 300nit 이상이면 좋아요.');
@@ -1323,7 +1345,7 @@
     if(panel === 'TN') addAdj(-8, 'TN 패널');
     if(weight){ if(weight <= 1.2) addAdj(8, fmtKg(weight) + 'kg'); else if(weight >= 2.0) addAdj(-10, fmtKg(weight) + 'kg'); else if(weight >= 1.8) addAdj(-6, fmtKg(weight) + 'kg'); }
     if(osKind === 'none') addAdj(-15, 'OS 없음');
-    if(stor.changed) addAdj(-5, '개봉 구성');
+    if(stor.changed) addAdj(-5, '부품 교체 구성');
     /* 제품군 가산: 갤럭시북 프로360 같은제품은 360° 힌지·S펜·초경량 설계 값이 가격에 들어 있다 */
     if(P.family && P.family.bonus) addAdj(P.family.bonus, P.family.label + ' 제품군');
     if(P.cpu){
@@ -1353,7 +1375,7 @@
     if(price && conf.can){
       const p = price / 10000;
       if(p < low * 0.72) pv = { key: 'cheap', label: '시세보다 낮음', cls: 'l3' };
-      else if(danger >= 2 && p <= high * 1.08) pv = { key: 'trap', label: '함정 주의', cls: 'l4' };
+      else if(danger >= 2 && p <= high * 1.08) pv = { key: 'trap', label: '주의 필요', cls: 'l4' };
       else if(p <= low) pv = { key: 'good', label: '가성비 좋음', cls: 'l1' };
       else if(p <= high) pv = { key: 'fair', label: '적정', cls: 'l2' };
       else if(p <= high * 1.08) pv = { key: 'fairHigh', label: '적정 (상단)', cls: 'l3' };
@@ -1376,9 +1398,9 @@
         if(osKind === 'none') priceLine += ' 윈도우 17만원을 더하면 ' + Math.round(p + 17) + '만원이고,';
         const rs = [];
         if(ram.gb === 8) rs.push('램 8GB' + (ram.onboard ? '(확장 불가)' : ''));
-        if(stor.changed) rs.push('개봉·교체 A/S');
+        if(stor.changed) rs.push('임의 개봉·부품 교체 A/S');
         if(rs.length) priceLine += ' ' + rs.join(' · ') + '까지 감안하면 싸다고만 보기 어려워요.';
-        else priceLine += ' 아래 경고를 감안하면 싸다고만 보기 어려워요.';
+        else priceLine += ' 아래 주의 항목을 감안하면 싸다고만 보기 어려워요.';
       }
     }
     if(pv && conf.level === 'low') priceLine += ' CPU 세대·모델명이 없어 기준 범위를 넓게 잡았어요.';
@@ -1421,28 +1443,27 @@
     PURPOSES.forEach(p => { fits[p.k] = mix(p.w); });
 
     if(cpuScore < 35){
-      fits.office = Math.min(fits.office, 55); fits.student = Math.min(fits.student, 58);
+      fits.office = Math.min(fits.office, 55);
       fits.coding = Math.min(fits.coding, 40); fits.edit = Math.min(fits.edit, 32);
-      fits.ai = Math.min(fits.ai, 26);
     }
     if(ram.gb && ram.gb <= 8){
       fits.coding = Math.min(fits.coding, 45);
       fits.edit = Math.min(fits.edit, 48);
-      fits.ai = Math.min(fits.ai, 38);
       fits.aaa = Math.min(fits.aaa, 62);
     }
     if(!P.gpu.apple){
       if(P.gpu.kind !== 'dgpu'){
         fits.aaa = Math.min(fits.aaa, 32);
         fits.edit = Math.min(fits.edit, 52);
-        fits.ai = Math.min(fits.ai, 34);
+        /* 코딩·AI 통합: 내장그래픽은 AI 학습이 어렵지만 코딩은 충분 */
+        fits.coding = Math.min(fits.coding, 66);
         fits.lol = Math.min(fits.lol, 66);
       } else if(P.gpu.level <= 2){
         fits.aaa = Math.min(fits.aaa, 62);
-        fits.ai = Math.min(fits.ai, 52);
+        fits.coding = Math.min(fits.coding, 80);
       }
     }
-    if(stor.gb && stor.gb <= 256){ fits.coding = Math.min(fits.coding, 74); fits.edit = Math.min(fits.edit, 66); fits.ai = Math.min(fits.ai, 58); }
+    if(stor.gb && stor.gb <= 256){ fits.coding = Math.min(fits.coding, 74); fits.edit = Math.min(fits.edit, 66); }
     if(weight == null){ fits.travel = Math.min(fits.travel, 55); }
     if(stor.kind === 'hdd'){ Object.keys(fits).forEach(k => fits[k] = Math.min(fits[k], 50)); }
 
@@ -1452,13 +1473,13 @@
     if(osKind === 'macos'){
       fits.aaa = Math.min(fits.aaa, 22);
       fits.lol = Math.min(fits.lol, 40);
-      fits.ai = Math.min(fits.ai, 52);
+      fits.coding = Math.min(fits.coding, 74);
       osUnsup.aaa = 'macOS에서는 배그를 실행할 수 없어요(윈도우 전용)';   
       osUnsup.lol = '롤은 macOS에서도 되지만 발로란트는 안 돼요';
-      osUnsup.ai = 'CUDA가 없어 일부 학습 프레임워크는 제한돼요';
+      osUnsup.coding = 'AI 학습(CUDA)은 제한돼요. 일반 코딩은 문제없어요';
     } else if(P.cpu && P.cpu.arm){
       osUnsup.aaa = 'ARM 윈도우에서는 일부 게임이 실행되지 않아요';
-      osUnsup.ai = 'CUDA가 없어 일부 학습 프레임워크는 제한돼요';
+      osUnsup.coding = 'CUDA가 없어 일부 학습 프레임워크는 제한돼요';
     }
 
     Object.keys(fits).forEach(k => { fits[k] = clamp(fits[k], 5, 99); });
@@ -1469,7 +1490,7 @@
     const worst = ranked[ranked.length - 1];
 
     /* ---------- 종합 판정 ---------- */
-    const useSel = sel.length ? sel : ['office', 'student'];
+    const useSel = sel.length ? sel : ['office'];
     const sortedSel = useSel.slice().sort((a, b) => fits[b] - fits[a]);
     const avg = Math.round(sortedSel.reduce((a, k) => a + fits[k], 0) / sortedSel.length);
     let level = lvOf(avg);
@@ -1533,8 +1554,8 @@
     } else {
       summary += fitReason(best, lvOf(fits[best])) + '.';
     }
-    if(danger >= 2) summary += ' 겉보기 스펙은 나쁘지 않아도 아래 경고 때문에 실제 비용과 위험이 커요.';
-    else if(danger === 1) summary += ' 다만 아래 빨간 경고 하나는 꼭 확인하세요.';
+    if(danger >= 2) summary += ' 겉보기 스펙은 나쁘지 않아도 아래 주의 항목 때문에 실제 비용과 위험이 커요.';
+    else if(danger === 1) summary += ' 다만 아래 🔴 추가 비용·A/S 주의 하나는 꼭 확인하세요.';
     if(pv){
       if(pv.key === 'good') summary += ' 가격도 기준가보다 낮아요.';
       else if(pv.key === 'fair' || pv.key === 'fairHigh') summary += ' 가격은 기준 범위 안이에요.';
@@ -1678,38 +1699,48 @@
     return R.traps.filter(t => keys.indexOf(t.key) >= 0);
   }
 
-  /* ---------- 주의 이유 아코디언 (v3.1) ---------- */
+  /* ---------- 주의 이유 아코디언 (v3.2: 용어는 “주의 N” 하나) ---------- */
   const TRAP_PART = { cpuAmb: 1, oldCpu: 1, ram: 2, ramfix: 2, ssd: 3, hdd: 3, changed: 3, added: 3,
     igpu: 4, nit: 5, ntsc: 5, tn: 5, os: 6, osq: 6, weight: 7, multi: 0, feel: 0 };
 
-  /* 배지에 보이는 개수 = 함정(danger) 수. 단 패널에는 확인(warn) 이유까지 함께 보여 준다 */
-  function warnList(R){ return R.traps.filter(t => t.level !== 'info'); }
+  /* 🔴 돈·A/S가 더 드는 항목 / 🟡 사양을 확인해야 하는 항목 */
+  const COST_KEYS = { os: 1, osq: 1, changed: 1, added: 1 };
 
+  function warnList(R){ return R.traps.filter(t => t.level !== 'info'); }
+  function warnCount(R){ return warnList(R).length; }
+
+  /* 배지 = 전체 감지 건수 하나로 통일. 0건이면 배지·패널 모두 미노출 */
   function warnBadge(R, uid){
-    if(!(R.danger > 0)) return '';
-    return '<button type="button" class="trapPill trapBtn" id="warnBtn' + uid + '" data-warn-toggle="' + uid + '"' +
+    const n = warnCount(R);
+    if(!n) return '';
+    const cls = R.danger > 0 ? 'trapPill trapBtn' : 'trapPill trapBtn warn';
+    return '<button type="button" class="' + cls + '" id="warnBtn' + uid + '" data-warn-toggle="' + uid + '"' +
       ' aria-expanded="false" aria-controls="warnPanel' + uid + '">' +
-      (R.danger >= 2 ? '함정 ' : '주의 ') + R.danger + '<span class="tw" aria-hidden="true">▾</span></button>';
+      '주의 ' + n + '<span class="tw" aria-hidden="true">▾</span></button>';
+  }
+
+  function wpItemHTML(t, inCmp){
+    const part = TRAP_PART[t.key] || 0;
+    return '<div class="wpItem ' + t.level + '">' + icon(t.level) + '<div class="wpMain">' +
+      '<b class="wpTitle">' + esc(t.title) + '</b>' +
+      '<p class="wpDesc">' + esc(t.text) + '</p>' +
+      (inCmp ? '' : '<button type="button" class="wpGo" data-goto="' + (part || 'price') + '">' +
+        (part ? '해당 부품 보기 →' : '가격 항목 보기 →') + '</button>') +
+      '</div></div>';
   }
 
   function warnPanel(R, uid, inCmp){
     const list = warnList(R);
     if(!list.length) return '';
+    const costs = list.filter(t => COST_KEYS[t.key]);
+    const specs = list.filter(t => !COST_KEYS[t.key]);
     let h = '<div class="warnPanel' + (inCmp ? ' cmpWarn' : '') + '" id="warnPanel' + uid + '" hidden>';
-    h += '<div class="wpHead">';
-    if(inCmp) h += '<span class="wpTag who ' + uid + '">' + uid + '</span>';
-    if(R.danger) h += '<span class="wpTag danger">함정 ' + R.danger + '</span>';
-    if(R.warn) h += '<span class="wpTag warn">확인 ' + R.warn + '</span>';
-    h += '</div>';
-    list.forEach(t => {
-      const part = TRAP_PART[t.key] || 0;
-      h += '<div class="wpItem ' + t.level + '">' + icon(t.level) + '<div class="wpMain">' +
-        '<b class="wpTitle">' + esc(t.title) + '</b>' +
-        '<p class="wpDesc">' + esc(t.text) + '</p>' +
-        (inCmp ? '' : '<button type="button" class="wpGo" data-goto="' + (part || 'price') + '">' +
-          (part ? '해당 부품 보기 →' : '가격 항목 보기 →') + '</button>') +
-        '</div></div>';
-    });
+    if(inCmp) h += '<div class="wpHead"><span class="wpTag who ' + uid + '">' + uid + '</span></div>';
+    const group = (cls, label, arr) => !arr.length ? '' :
+      '<div class="wpGroup"><div class="wpGroupHead ' + cls + '"><span>' + label + '</span>' +
+      '<span class="n">' + arr.length + '</span></div>' + arr.map(t => wpItemHTML(t, inCmp)).join('') + '</div>';
+    h += group('cost', '🔴 추가 비용·A/S 주의', costs);
+    h += group('spec', '🟡 사양 확인', specs);
     return h + '</div>';
   }
 
@@ -1753,7 +1784,7 @@
     h += '<div class="vTop"><span class="vKick">' + (R.sel.length ? '내 용도 기준' : '종합 판정') + '</span>';
     h += '<span class="vRight">';
     h += warnBadge(R, 'A');
-    if(R.pv && (R.pv.key === 'bad' || R.pv.key === 'trap')) h += '<span class="trapPill">가격 비쌈</span>';
+    if(R.pv && R.pv.key === 'bad') h += '<span class="trapPill">가격 비쌈</span>';
     else if(R.pv && R.pv.key === 'high') h += '<span class="trapPill warn">가격 높음</span>';
     h += '<span class="bdgBig ' + R.levelCls + '">' + R.levelName + '</span></span></div>';
     h += '<h2 class="vHead">' + esc(R.head) + '</h2>';
@@ -1848,7 +1879,7 @@
       const facts = [];
       if(stor.kind === 'ssd') facts.push('SSD (NVMe)' + (stor.slots ? ' · 슬롯 ' + stor.slots + '개' : ''));
       else facts.push('HDD');
-      if(stor.changed) facts.push('개봉 후 교체');
+      if(stor.changed) facts.push('임의 개봉·부품 교체');
       h += srowHTML(3, '저장', stor.gb ? fmtCap(stor.gb) : '표기 없음', stor.kind === 'hdd' ? 'HDD' : 'SSD',
         stor.gb ? bdgLv(lvOf(R.ssdScore)) : bdg('확인', 3),
         esc(ssdLine(stor.gb, stor.kind)), facts, trapsBy(R, ['ssd', 'hdd', 'changed', 'added']));
@@ -2058,13 +2089,13 @@
     });
     const priceBadge = R => R.pv ? bdg(R.pv.label, R.pv.cls) : (R.price && !R.canJudge ? bdg('판단 보류', 0) : bdg('미입력', 0));
     h += '<div class="cmpRow"><span class="k">가격 판정</span><span class="va">' + priceBadge(A) + '</span><span class="vb">' + priceBadge(B) + '</span></div>';
-    const trapTxt = (R, uid) => R.danger > 0 ? warnBadge(R, uid) : R.warn > 0 ? bdg('확인 ' + R.warn, 3) : bdg('없음', 1);
-    h += '<div class="cmpRow"><span class="k">함정</span><span class="va">' + trapTxt(A, 'A') + '</span><span class="vb">' + trapTxt(B, 'B') + '</span></div>';
+    const trapTxt = (R, uid) => warnCount(R) > 0 ? warnBadge(R, uid) : bdg('없음', 1);
+    h += '<div class="cmpRow"><span class="k">주의</span><span class="va">' + trapTxt(A, 'A') + '</span><span class="vb">' + trapTxt(B, 'B') + '</span></div>';
     h += warnPanel(A, 'A', true) + warnPanel(B, 'B', true);
     h += '</div>';
 
     /* 용도별 A/B */
-    const sel = state.purposes.length ? state.purposes : ['office', 'student'];
+    const sel = state.purposes.length ? state.purposes : ['office'];
     h += '<div class="secH"><h2>용도별</h2><span>' + (state.purposes.length ? '고른 용도' : '사무·인강 기본') + '</span></div>';
     h += '<div class="cmp"><div class="cmpHead"><span>용도</span><span class="ca">A</span><span class="cb">B</span></div>';
     sel.forEach(k => {
@@ -2227,8 +2258,9 @@
     ctx.fillText(R.levelName, bx + bw / 2, by + 45);
     ctx.textAlign = 'left';
 
-    if(R.danger > 0){
-      const pt = (R.danger >= 2 ? '함정 ' : '주의 ') + R.danger;
+    const wn = warnCount(R);
+    if(wn > 0){
+      const pt = '주의 ' + wn;
       ctx.font = '800 22px ' + FONT;
       const pw = ctx.measureText(pt).width + 34;
       const px = bx - pw - 12;
@@ -2480,7 +2512,7 @@
       });
     }
 
-    const dec = compareDecision(A, B, A.sel.length ? A.sel : ['office', 'student']);
+    const dec = compareDecision(A, B, A.sel.length ? A.sel : ['office']);
     const nm = k => k === 'A' ? 'A' : 'B';
     let title = '실질 차이가 없어요';
     if(dec.kind === 'hold') title = '정보가 부족해 비교를 보류했어요';
@@ -2509,11 +2541,11 @@
     danawa: 'AI노트북 / 35.5cm(14인치) / 1.12kg / 윈도우11홈 / [화면] 1920x1200(WUXGA) / 350nit / [CPU] 인텔 / 코어 울트라5(S3) / 325 (4.5GHz) / [그래픽] 내장그래픽 / Intel Graphics / [구성] 16GB / 램 교체: 불가능 / 용량: 512GB / 72Wh / USB-PD 충전 / 용도: 사무/인강용, 휴대용 / 최저가: 1,834,740원',
     coupang: '[블프 특가] LG그램 16ZD90TL-GX56K 루나레이크 U5 8G 256G 프리도스 초경량 사무용 대학생 업무용 노트북\n옵션 구성: SSD 256GB 개봉 교체 장착 / FreeDOS / RAM 8GB\n최혜택가 1,299,000원 (카드 7% 즉시할인 적용가)\n정가 1,590,000원',
     mac: 'MacBook Air 13 (M4, 2025)\nApple M4 칩 · 10코어 CPU · 8코어 GPU · 16코어 Neural Engine\n메모리 16GB 통합 메모리\n저장장치 256GB SSD\n디스플레이 13.6인치 Liquid Retina (2560x1664) / 500nit / DCI-P3 100%\n무게 1.24kg\n배터리 53.8Wh\nmacOS\n판매가 1,490,000원',
-    i7: '인텔 코어 i7 노트북 15.6인치 16GB 512GB SSD 윈도우11홈\n가성비 사무용 노트북 / 1920x1080 IPS / 60Hz\n판매가 899,000원'
+    gaming: 'ASUS ROG 스트릭스 G16 G614JVR 게이밍 노트북\n인텔 코어 i7-13650HX (14코어 20스레드)\nNVIDIA RTX 4060 8GB GDDR6 (140W)\n16GB DDR5 (교체 가능) / 512GB NVMe SSD\n16인치 WQXGA 165Hz IPS 300nit\n무게 2.3kg / 90Wh\n윈도우11홈\n판매가 1,690,000원'
   };
 
   const SAMPLE_PRICE = {
-    naver: 2709000, danawa: 1834740, coupang: null, mac: 1490000, i7: 899000
+    naver: 2709000, danawa: 1834740, coupang: null, mac: 1490000, gaming: 1690000
   };
 
   function applySample(key){
@@ -2593,11 +2625,15 @@
     syncClearButtons();
   }
 
-  /* 설명이 있을 때만 “지우기” 버튼을 보인다 */
+  /* v3.2: 지우기 버튼은 숨기지 않고, 내용이 없으면 disabled(흐리게) */
   function syncClearButtons(){
+    /* 버튼 두 개는 항상 나란히 — 내용이 없으면 흐리게(비활성) */
     [['btnClearA', '#inpText'], ['btnClearB', '#inpTextB']].forEach(p => {
       const btn = $('#' + p[0]), ta = $(p[1]);
-      if(btn && ta) btn.classList.toggle('hidden', !($(p[1]).value || '').trim());
+      if(!btn || !ta) return;
+      const has = !!(ta.value || '').trim();
+      btn.disabled = !has;
+      btn.classList.remove('hidden');
     });
   }
 
@@ -2757,7 +2793,6 @@
     $('#modeCompare').setAttribute('aria-pressed', m === 'compare' ? 'true' : 'false');
     $('#cardB').classList.toggle('hidden', m !== 'compare');
     $('#tagA').classList.toggle('hidden', m !== 'compare');
-    $('#hA').textContent = m === 'compare' ? '비교할 상품' : '상품 설명 붙여넣기';
     $('#ctaLabel').textContent = m === 'compare' ? '두 대 비교하기' : '이 노트북 봐주기';
     state.RB = null; state.bP = null;
     updateAnalysisEnabled();
@@ -2781,7 +2816,7 @@
 
   function buildPurposes(){
     $('#purposeIn').innerHTML = PURPOSES.map(p =>
-      '<button class="pChip" type="button" data-purpose="' + p.k + '" aria-pressed="false">' + p.n + '</button>'
+      '<button class="pChip" type="button" data-purpose="' + p.k + '" aria-pressed="false">' + p.c + '</button>'
     ).join('');
   }
 
@@ -2799,7 +2834,7 @@
     $('#btnClearA').addEventListener('click', () => clearField('A'));
     $('#btnClearB').addEventListener('click', () => clearField('B'));
 
-    ['naver', 'danawa', 'coupang', 'mac', 'i7'].forEach(k => {
+    ['naver', 'danawa', 'mac', 'gaming', 'coupang'].forEach(k => {
       const btn = $('#smp' + k.charAt(0).toUpperCase() + k.slice(1));
       if(btn) btn.addEventListener('click', () => applySample(k));
     });

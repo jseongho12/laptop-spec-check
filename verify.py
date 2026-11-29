@@ -1,10 +1,12 @@
-"""노트북 사양 번역기 v3.1 — 단위 테스트 + 390x844 모바일 E2E 검증
+"""노트북 사양 번역기 v3.2 — 단위 테스트 + 390x844 모바일 E2E 검증
 - 파서: 램/SSD/VRAM 분리, GPU_TABLE↔정규식 동기화, 무게, CPU 연식 (Ryzen 3700U·i7-1065G7·Core 7 150U·스냅드래곤 X)
 - 가격: 99,000원 붕괴 버그, 149/149만/149만9천, 1.2.3 차단, 실시간 미리보기
-- 판정: macOS 게임 미지원, 함정 2개가 성능 등급을 덮어쓰지 않음, 스펙 정보 완성도
+- 판정: macOS 게임 미지원, 주의 항목이 성능 등급을 덮어쓰지 않음, 스펙 정보 완성도
 - 상태: 다시하기 완전 초기화, 12,000자 초과 안내
 - 비교: 박빙에서 가성비 추천, 비교 카드(A·B) 저장
-- v3.1: [주의 N ▾] 배지 클릭 펼침·접힘, 패널 내용, “해당 부품 보기” 스크롤+자동 펼침, 비교 모드 A·B 배지, 상품 설명 지우기 버튼
+- v3.1: [주의 N ▾] 배지 클릭 펼침·접힘, 패널 내용, “해당 부품 보기” 스크롤+자동 펼침, 비교 모드 A·B 배지
+- v3.2: [붙여넣기][지우기] 항상 나란히(빈 입력은 disabled), 용도 6종·3열×2줄 고정(390·360),
+  샘플에서 'i7만 적힘' 제거, 배지·패널 용어 '주의 N' 하나로 통일, 패널은 🔴 추가 비용·A/S 주의 / 🟡 사양 확인
 """
 import json, os, re
 from playwright.sync_api import sync_playwright
@@ -148,10 +150,58 @@ with sync_playwright() as p:
     # =====================================================
     check('title', '이 노트북, 이 가격에 사도 될까?' in page.title(), page.title())
     check('CTA 비활성', page.is_disabled('#btnAnalyze'))
-    check('용도 칩 8개', page.eval_on_selector_all('#purposeIn .pChip', 'e => e.length') == 8)
+    chips = page.evaluate("""() => {
+      const cs = [...document.querySelectorAll('#purposeIn .pChip')];
+      const rows = [...new Set(cs.map(c => Math.round(c.getBoundingClientRect().top)))];
+      return {n: cs.length, rows: rows.length, texts: cs.map(c => c.textContent),
+              clip: cs.filter(c => c.scrollWidth > c.clientWidth + 1).map(c => c.textContent)};
+    }""")
+    check('용도 칩 6개', chips['n'] == 6, chips['n'])
+    check('용도 칩 목록 (코딩·AI 통합)',
+          chips['texts'] == ['사무·인강', '코딩·AI', '롤·게임', '배그·고사양', '영상편집', '출장·휴대'], chips['texts'])
+    check('용도 칩 2줄 고정 (390)', chips['rows'] == 2, chips['rows'])
+    check('용도 칩 글자 잘림 0 (390)', chips['clip'] == [], chips['clip'])
+    smp = page.evaluate("() => [...document.querySelectorAll('.smpRow .smp')].map(b => b.textContent.trim())")
+    check("샘플에서 'i7만 적힘' 제거", ('i7' not in ''.join(smp)) and len(smp) == 5, smp)
+    check('샘플 = 실구매 대표 5개', smp == ['갤럭시북5', '사무·인강', 'M4 맥북', '게이밍', '주의 상품'], smp)
+    # 선택해 굵어져도 2줄을 넘지 않는지 (390 / 360, 6개 전부 선택)
+    for k in ['office', 'coding', 'lol', 'aaa', 'edit', 'travel']:
+        page.click('#purposeIn [data-purpose="' + k + '"]')
+    page.wait_for_timeout(140)
+    chip390 = page.evaluate("""() => {
+      const cs = [...document.querySelectorAll('#purposeIn .pChip')];
+      return {rows: new Set(cs.map(c => Math.round(c.getBoundingClientRect().top))).size,
+              clip: cs.filter(c => c.scrollWidth > c.clientWidth + 1).map(c => c.textContent),
+              pressed: cs.filter(c => c.getAttribute('aria-pressed') === 'true').length};
+    }""")
+    check('칩 6개 전부 선택해도 2줄 고정 (390)', chip390['rows'] == 2 and chip390['pressed'] == 6, chip390)
+    check('칩 6개 선택 시 글자 잘림 0 (390)', chip390['clip'] == [], chip390['clip'])
+    page.set_viewport_size({'width': 360, 'height': 780}); page.wait_for_timeout(160)
+    chip360 = page.evaluate("""() => {
+      const cs = [...document.querySelectorAll('#purposeIn .pChip')];
+      return {rows: new Set(cs.map(c => Math.round(c.getBoundingClientRect().top))).size,
+              clip: cs.filter(c => c.scrollWidth > c.clientWidth + 1).map(c => c.textContent)};
+    }""")
+    check('칩 6개 선택해도 2줄 고정 (360)', chip360['rows'] == 2, chip360)
+    check('칩 6개 선택 시 글자 잘림 0 (360)', chip360['clip'] == [], chip360['clip'])
+    page.set_viewport_size({'width': 390, 'height': 844}); page.wait_for_timeout(160)
+    for k in ['office', 'coding', 'lol', 'aaa', 'edit', 'travel']:
+        page.click('#purposeIn [data-purpose="' + k + '"]')
+    page.wait_for_timeout(120)
+    bt0 = page.evaluate("""() => {
+      const c = document.getElementById('btnClearA'), p = document.getElementById('btnPaste');
+      const cr = c.getBoundingClientRect(), pr = p.getBoundingClientRect();
+      return {vis: cr.width > 0 && cr.height > 0, dis: c.disabled,
+              side: Math.abs(cr.top - pr.top) <= 1 && pr.right <= cr.left + 1,
+              gap: Math.round(cr.left - pr.right), h: [Math.round(pr.height), Math.round(cr.height)]};
+    }""")
+    check('지우기 버튼: 빈 입력에서도 자리 고정 + 비활성', bt0['vis'] is True and bt0['dis'] is True, bt0)
+    check('[붙여넣기] [지우기] 나란히 고정 (390)', bt0['side'] is True and 0 <= bt0['gap'] <= 10 and bt0['h'] == [32, 32], bt0)
     box = page.eval_on_selector('#inpText', 'el => el.getBoundingClientRect().top + window.scrollY')
     check('입력창이 첫 화면 안(엄지 위치)', box < 430, box)
+    page.evaluate("() => window.scrollTo(0, 0)"); page.wait_for_timeout(220)
     page.screenshot(path=SHOT + 'laptop-v3-home.png')
+    page.screenshot(path=SHOT + 'laptop-v32-home.png')
 
     # =====================================================
     # 2) 판매가 실시간 미리보기
@@ -200,8 +250,8 @@ with sync_playwright() as p:
     check('스펙 정보 완성도 표기', '스펙 정보 완성도' in page.inner_text('#resBody'))
     check('“신뢰도” 명칭 제거', '신뢰도' not in page.inner_text('#resBody'))
     check('제품군 시세 분리 안내', '제품군' in page.inner_text('#priceCard, .priceCard'))
-    check('용도 8행 · 숫자 점수 미노출', s1['rows'] == 8 and s1['nums'] == 0, (s1['rows'], s1['nums']))
-    check('함정(개봉교체) 검출', 'danger:changed' in s1['traps'], s1['traps'])
+    check('용도 6행 · 숫자 점수 미노출', s1['rows'] == 6 and s1['nums'] == 0, (s1['rows'], s1['nums']))
+    check('주의(개봉교체) 검출', 'danger:changed' in s1['traps'], s1['traps'])
     page.wait_for_timeout(2700)
     page.screenshot(path=SHOT + 'laptop-v3-result.png', full_page=False)
 
@@ -248,10 +298,11 @@ with sync_playwright() as p:
     page.fill('#inpPrice', '189만')
     page.click('#btnAnalyze'); page.wait_for_timeout(400)
     s7 = snap(page)
-    check('프리도스+개봉교체 함정 2개 검출', s7['danger'] >= 2, s7['danger'])
-    check('함정 2개여도 성능 등급은 부족으로 떨어지지 않음', s7['level'] <= 3, (s7['level'], s7['fits']))
+    check('프리도스+개봉교체 주의 2개 검출', s7['danger'] >= 2, s7['danger'])
+    check('주의 2개여도 성능 등급은 부족으로 떨어지지 않음', s7['level'] <= 3, (s7['level'], s7['fits']))
     gbody = page.inner_text('#resBody')
-    check('함정 pill만 유지', '함정' in gbody)
+    check('배지·본문 용어가 “주의 N” 하나로 통일', bool(re.search(r'주의 \d', gbody)) and '함정' not in gbody and '확인 ' not in gbody,
+          gbody[:120].replace('\n', ' '))
 
     # =====================================================
     # 8) A vs B 박빙 — 가성비 추천
@@ -312,10 +363,15 @@ with sync_playwright() as p:
     # 8-b) v3.1 — [주의 N ▾] 배지 클릭 펼침 + 상품 설명 지우기
     # =====================================================
     page.click('#btnRestart'); page.wait_for_timeout(280)
-    check('지우기 버튼: 빈 입력에서는 숨김', not page.is_visible('#btnClearA'), page.is_visible('#btnClearA'))
     check('지우기 버튼: A·B 각각 존재', page.eval_on_selector_all('#btnClearA, #btnClearB', 'e => e.length') == 2)
     page.click('#smpCoupang'); page.wait_for_timeout(220)
-    check('지우기 버튼: 설명이 있으면 표시', page.is_visible('#btnClearA'), page.is_visible('#btnClearA'))
+    bt1 = page.evaluate("""() => {
+      const c = document.getElementById('btnClearA'), p = document.getElementById('btnPaste');
+      const cr = c.getBoundingClientRect(), pr = p.getBoundingClientRect();
+      return {vis: cr.width > 0, dis: c.disabled, side: Math.abs(cr.top - pr.top) <= 1 && pr.right <= cr.left + 1};
+    }""")
+    check('지우기 버튼: 설명이 있으면 활성', bt1['vis'] is True and bt1['dis'] is False, bt1)
+    check('지우기 버튼: 내용이 생겨도 자리 안 움직임', bt1['side'] is True, bt1)
     check('주의 배지: 입력 단계에선 보이지 않음', not page.is_visible('#warnBtnA'), page.inner_text('#resBody')[:40])
     page.click('#btnAnalyze'); page.wait_for_timeout(420)
 
@@ -325,10 +381,13 @@ with sync_playwright() as p:
               exp: b.getAttribute('aria-expanded'), ctl: b.getAttribute('aria-controls'),
               hidden: p.hidden, items: document.querySelectorAll('#warnPanelA .wpItem').length,
               inCard: !!document.querySelector('.verdict #warnPanelA'),
+              danger: window.__SPEC__.state.R.danger, warn: window.__SPEC__.state.R.warn,
               cursor: getComputedStyle(b).cursor}; }""")
-    check('주의 배지 = <button> (함정 N ▾)',
-          b0.get('tag') == 'button' and '▾' in b0.get('txt', '') and b0.get('exp') == 'false'
-          and b0.get('ctl') == 'warnPanelA' and b0.get('cursor') == 'pointer', b0)
+    check('주의 배지 = <button> (주의 N ▾)',
+          b0.get('tag') == 'button' and re.fullmatch(r'주의\d+▾', b0.get('txt', '')) is not None
+          and b0.get('exp') == 'false' and b0.get('ctl') == 'warnPanelA' and b0.get('cursor') == 'pointer', b0)
+    check('배지 숫자 = 전체 감지 건수(추가비용+사양)',
+          b0.get('txt', '').replace('▾', '') == '주의' + str(b0.get('items', -1)), (b0.get('txt'), b0.get('items')))
     check('배지 클릭 전엔 패널 접힘', b0.get('hidden') is True, b0.get('hidden'))
     check('패널은 요약 카드 안에 있음', b0.get('inCard') is True)
     check('패널에 감지된 주의·경고 항목', b0.get('items', 0) >= 4, b0.get('items'))
@@ -338,12 +397,17 @@ with sync_playwright() as p:
       const rc = p.getBoundingClientRect(), bt = b.getBoundingClientRect();
       return {exp: b.getAttribute('aria-expanded'), txt: b.innerText.replace(/\s+/g, ''), hidden: p.hidden,
               panel: p.innerText, above: rc.top >= bt.top, w: rc.width,
+              heads: [...p.querySelectorAll('.wpGroupHead')].map(h => h.innerText.replace(/\s+/g, ' ').trim()),
               links: [...p.querySelectorAll('.wpGo')].map(x => x.getAttribute('data-goto'))} }""")
     check('배지 클릭 → 패널 펼침 (▴)',
           o1['exp'] == 'true' and o1['hidden'] is False and '▴' in o1['txt'], (o1['exp'], o1['txt'], o1['hidden']))
     check('패널에 실제 주의 이유 + 설명',
-          '윈도우가 없어요' in o1['panel'] and '15~20만원' in o1['panel'] and '개봉·교체 상품' in o1['panel'],
+          '윈도우가 없어요' in o1['panel'] and '15~20만원' in o1['panel'] and '임의 개봉·부품 교체' in o1['panel'],
           o1['panel'][:90].replace('\n', ' '))
+    check('패널 = 🔴 추가 비용·A/S 주의 / 🟡 사양 확인 두 묶음',
+          len(o1['heads']) == 2 and o1['heads'][0].startswith('🔴 추가 비용·A/S 주의')
+          and o1['heads'][1].startswith('🟡 사양 확인'), o1['heads'])
+    check('패널 안 “함정·확인” 용어 없음', '함정' not in o1['panel'] and '확인 N' not in o1['panel'])
     check('패널이 배지·헤드라인 아래에 표시', o1['above'] is True and o1['w'] > 200, (o1['above'], o1['w']))
     check('항목마다 “해당 부품 보기 →” 링크',
           len(o1['links']) == b0['items'] and sum(1 for x in o1['links'] if str(x).isdigit()) >= 3
@@ -351,6 +415,7 @@ with sync_playwright() as p:
     page.evaluate("() => { const v = document.querySelector('.verdict'); window.scrollTo(0, v.getBoundingClientRect().top + window.scrollY - 56); }")
     page.wait_for_timeout(2900)
     page.screenshot(path=SHOT + 'laptop-v31-warn-open.png')
+    page.screenshot(path=SHOT + 'laptop-v32-warn.png')
 
     go = page.evaluate("""() => { const b = [...document.querySelectorAll('#warnPanelA .wpGo')].find(x => x.innerText.indexOf('해당 부품 보기') === 0);
       return {txt: b.innerText, to: b.getAttribute('data-goto')}; }""")
@@ -378,21 +443,42 @@ with sync_playwright() as p:
     page.click('#smpDanawa'); page.wait_for_timeout(200)
     page.click('#btnAnalyze'); page.wait_for_timeout(420)
     nz = page.evaluate("""() => { const R = window.__SPEC__.state.R;
-      return {danger: R.danger, warn: R.warn, btn: document.querySelectorAll('#warnBtnA').length,
+      return {total: R.danger + R.warn, danger: R.danger, warn: R.warn, btn: document.querySelectorAll('#warnBtnA').length,
               panel: document.querySelectorAll('#warnPanelA').length}; }""")
-    check('주의 0이면 배지·패널 미노출', nz['danger'] == 0 and nz['btn'] == 0 and nz['panel'] == 0, nz)
+    check('주의 0이면 배지·패널 미노출', nz['total'] == 0 and nz['btn'] == 0 and nz['panel'] == 0, nz)
 
     # ---- 비교 모드: A·B 배지 각각 클릭 가능 ----
     page.click('#btnRestart'); page.wait_for_timeout(250)
     page.click('#modeCompare'); page.wait_for_timeout(220)
+    btcmp = page.evaluate("""() => {
+      const r = id => document.getElementById(id).getBoundingClientRect();
+      const same = (p, c) => Math.abs(r(p).top - r(c).top) <= 1 && r(p).right <= r(c).left + 1;
+      return {a: same('btnPaste', 'btnClearA'), b: same('btnPasteB', 'btnClearB'),
+              h: [Math.round(r('btnPaste').height), Math.round(r('btnClearA').height)],
+              aH: document.querySelector('#cardA h2').textContent.trim(),
+              bH: document.querySelector('#cardB h2').textContent.trim(),
+              aDis: document.getElementById('btnClearA').disabled,
+              bDis: document.getElementById('btnClearB').disabled};
+    }""")
+    check('비교 모드 A·B 모두 [붙여넣기][지우기] 나란히',
+          btcmp['a'] is True and btcmp['b'] is True and btcmp['h'] == [32, 32], btcmp)
+    check('비교 모드 카드 헤더가 단일 모드와 동일',
+          btcmp['aH'] == '상품 설명' and btcmp['bH'] == '상품 설명', (btcmp['aH'], btcmp['bH']))
+    check('비교 모드 빈 칸 지우기 비활성', btcmp['aDis'] is True and btcmp['bDis'] is True, btcmp)
     page.fill('#inpText', 'LG그램 16ZD90TL-GX56K 루나레이크 U5 8G 256G 프리도스 SSD 256GB 개봉 교체 판매가 129.9만원')
     page.fill('#inpTextB', '삼성 갤럭시북5 15인치 셀러론 4GB 128GB HDD 프리도스 판매가 49만원')
     page.click('#btnAnalyze'); page.wait_for_timeout(520)
-    cb = page.evaluate("""() => { const a = document.getElementById('warnBtnA'), b = document.getElementById('warnBtnB');
+    cb = page.evaluate(r"""() => { const a = document.getElementById('warnBtnA'), b = document.getElementById('warnBtnB');
+      const row = [...document.querySelectorAll('#resBody .cmpRow')].map(r => r.querySelector('.k').textContent);
       return {a: !!a, b: !!b, at: a && a.tagName.toLowerCase(), bt: b && b.tagName.toLowerCase(),
-              ah: document.getElementById('warnPanelA').hidden, bh: document.getElementById('warnPanelB').hidden,
+              atxt: a && a.innerText.replace(/\s+/g, ''), btxt: b && b.innerText.replace(/\s+/g, ''),
+              rowK: row, ah: document.getElementById('warnPanelA').hidden, bh: document.getElementById('warnPanelB').hidden,
               acmp: document.getElementById('warnPanelA').classList.contains('cmpWarn')}; }""")
     check('비교 모드 A·B 주의 배지 모두 버튼', cb['at'] == 'button' and cb['bt'] == 'button', cb)
+    check('비교 모드 배지도 “주의 N” 동일 표기',
+          re.fullmatch(r'주의\d+▾', cb['atxt'] or '') is not None and re.fullmatch(r'주의\d+▾', cb['btxt'] or '') is not None,
+          (cb['atxt'], cb['btxt']))
+    check('비교표 행 이름 = 주의 (함정 없음)', '주의' in cb['rowK'] and '함정' not in cb['rowK'], cb['rowK'])
     page.click('#warnBtnA'); page.wait_for_timeout(240)
     check('비교 모드 A 배지 클릭 → 펼침', page.evaluate("() => !document.getElementById('warnPanelA').hidden") is True)
     page.click('#warnBtnB'); page.wait_for_timeout(240)
@@ -411,7 +497,7 @@ with sync_playwright() as p:
       price: document.querySelector('#inpPrice').value,
       cands: document.querySelectorAll('#priceCands .cand').length,
       prev: document.getElementById('pricePrev').className,
-      clearVis: !document.getElementById('btnClearA').classList.contains('hidden')})""")
+      clearVis: !document.getElementById('btnClearA').disabled})""")
     check('지우기 전: 설명·판매가·본문 금액 후보·미리보기 있음',
           st0['text'] > 10 and st0['price'] != '' and st0['cands'] >= 1 and 'on' in st0['prev'] and st0['clearVis'], st0)
     page.click('#btnClearA'); page.wait_for_timeout(280)
@@ -423,32 +509,32 @@ with sync_playwright() as p:
       statePrice: S.state.price, P: !!S.state.P, R: !!S.state.R,
       cta: document.getElementById('btnAnalyze').disabled,
       focus: document.activeElement.id,
-      clearVis: !document.getElementById('btnClearA').classList.contains('hidden')}; }""")
+      clearVis: !document.getElementById('btnClearA').disabled}; }""")
     check('지우기: 설명·판매가·후보·미리보기 모두 초기화',
           st1['text'] == '' and st1['price'] == '' and st1['cands'] == 0 and 'on' not in st1['prev']
           and st1['prevTxt'] == '' and st1['statePrice'] is None, st1)
     check('지우기: 입력칸 포커스 + 분석 버튼 비활성', st1['focus'] == 'inpText' and st1['cta'] is True, (st1['focus'], st1['cta']))
     check('지우기: 이전 판정 데이터도 비움', st1['P'] is False and st1['R'] is False, (st1['P'], st1['R']))
-    check('지우기: 버튼 다시 숨김', st1['clearVis'] is False, st1['clearVis'])
+    check('지우기: 버튼 다시 비활성(흐리게)', st1['clearVis'] is False, st1['clearVis'])
 
     # 비교 모드 B 지우기 — B만 비우고 A는 유지
     page.click('#modeCompare'); page.wait_for_timeout(220)
     page.fill('#inpText', '삼성 갤럭시북5 프로 NT960QHA-K51AG 인텔 울트라5 226V 16GB 1TB 윈도우11홈 판매가 2,709,000원')
     page.fill('#inpTextB', 'LG그램 14 14Z90S-GA5VK 인텔 코어 울트라5 125H 16GB 512GB 윈도우11홈 판매가 183만원')
     page.fill('#inpPriceB', '1,834,740'); page.wait_for_timeout(200)
-    check('B 지우기 버튼 표시', page.is_visible('#btnClearB'), page.is_visible('#btnClearB'))
+    check('B 지우기 버튼 활성', page.is_enabled('#btnClearB'), page.is_enabled('#btnClearB'))
     page.click('#btnClearB'); page.wait_for_timeout(280)
     st2 = page.evaluate("""() => { const S = window.__SPEC__; return {
       aText: document.querySelector('#inpText').value.trim().length,
       bText: document.querySelector('#inpTextB').value, bPrice: document.querySelector('#inpPriceB').value,
       candsB: document.querySelectorAll('#priceCandsB .cand').length,
       bState: S.state.bPrice, cta: document.getElementById('btnAnalyze').disabled,
-      focus: document.activeElement.id, clearVis: !document.getElementById('btnClearB').classList.contains('hidden')}; }""")
+      focus: document.activeElement.id, clearVis: !document.getElementById('btnClearB').disabled}; }""")
     check('B 지우기: B 설명·판매가·후보만 초기화',
           st2['bText'] == '' and st2['bPrice'] == '' and st2['candsB'] == 0 and st2['bState'] is None, st2)
     check('B 지우기: A 입력은 유지', st2['aText'] > 10, st2['aText'])
     check('B 지우기: B 칸 포커스 + 비교 버튼 비활성', st2['focus'] == 'inpTextB' and st2['cta'] is True, (st2['focus'], st2['cta']))
-    check('B 지우기 버튼 숨김', st2['clearVis'] is False, st2['clearVis'])
+    check('B 지우기 버튼 비활성으로 돌아감', st2['clearVis'] is False, st2['clearVis'])
 
     page.click('#modeSingle'); page.wait_for_timeout(220)
     page.click('#btnAnalyze'); page.wait_for_timeout(420)
