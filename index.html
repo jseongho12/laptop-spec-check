@@ -816,7 +816,9 @@
       }
       if(/레기온|Legion|ROG|TUF|나이트로|Nitro|프레데터|Predator|오멘|Omen|게이밍|Gaming/i.test(s)) return FAMILIES.gaming;
       if(/씽크패드\s*P|ThinkPad\s*P|프리시전|Precision|워크스테이션/i.test(s)) return FAMILIES.workstation;
-      if(/360|컨버터블|2-?in-?1|S\s*펜|s\s*pen|요가|Yoga|플립|Flip/i.test(s)) return FAMILIES.convertible;
+      /* “360”은 모델명·힌지 표기일 때만 — i7-1360P·1360x768 해상도의 360을 컨버터블로 읽지 않도록
+         숫자에 붙은 360(1360, 2360 …)은 제외하고, 낱개 360(x360·프로360·360°)만 잡는다. */
+      if(/(?:^|[^0-9A-Za-z])[xX]?360(?![\dA-Za-z])|컨버터블|2-?in-?1|S\s*펜|s\s*pen|요가|Yoga|플립|Flip/i.test(s)) return FAMILIES.convertible;
       if(/그램|Gram|갤럭시\s*북\s*프로|젠북|Zenbook|스위프트|Swift|XPS|아이디어패드\s*슬림|ExpertBook|씽크패드\s*X1|ThinkPad\s*X1/i.test(s)) return FAMILIES.premium;
       if(/\bN(100|150|200)\b|셀러론|Celeron|펜티엄|Pentium/i.test(s)) return FAMILIES.entry;
       return FAMILIES.office;
@@ -1027,7 +1029,8 @@
 
     /* ---- 스냅드래곤 X (ARM 윈도우) ---- */
     if(!P.cpu){
-      const sq = s.match(/\b(?:Snapdragon|스냅드래곤)\s*X\s*(Elite|Plus|X2|E)?/i);
+      /* “스냅드래곤”은 한글이라 \b가 걸리지 않는다 — 한글 표기 판매글도 ARM으로 잡히게 한다. */
+      const sq = s.match(/(?:Snapdragon|스냅드래곤)\s*X\s*(Elite|Plus|X2|E)?/i);
       if(sq){
         const kind = (sq[1] || 'Elite').toUpperCase();
         const kindTxt = kind === 'X2' ? 'X2' : kind === 'E' ? 'X Elite' : kind.charAt(0) + kind.slice(1).toLowerCase();
@@ -1110,8 +1113,15 @@
           const dist = Math.abs(d);
           if(dist < bestD){ bestD = dist; best = k.kind; }
         });
-        const isMax = /최대|확장|업그레이드|MAX/i.test(seg) && best !== 'ssd';
-        tokens.push({ v: c.v, kind: allStorage ? 'ssd' : best, isMax: isMax, seg: si, segText: seg, at: c.at });
+        /* 최대 확장 용량 표기는 그 숫자 바로 앞에 키워드가 있을 때만 적용한다.
+           (구간 전체를 검사하던 v3.2는 “램 16GB (최대 32GB)”의 16GB까지 최대 용량으로 읽어 램을 비웠다.) */
+        const preKw = seg.slice(Math.max(0, c.at - 16), c.at);
+        if(/(?:최대(?:\s*장착)?(?:\s*용량)?|확장|업그레이드|최고|MAX)\s*[:：]?\s*[\(\[]?\s*$/i.test(preKw)){
+          const priorSto = kws.some(k => k.kind === 'ssd' && k.at < c.at);
+          tokens.push({ v: c.v, kind: priorSto ? 'ssd' : 'ram', isMax: true, seg: si, segText: seg, at: c.at });
+          return;
+        }
+        tokens.push({ v: c.v, kind: allStorage ? 'ssd' : best, isMax: false, seg: si, segText: seg, at: c.at });
       });
     });
 
@@ -1559,6 +1569,8 @@
     /* ---------- OS 호환성 (성능 점수와 별개로 먼저 본다) ----------
        M4 맥북이 배그 “충분 73점”으로 나오던 문제: macOS에서 실행되지 않는 프로그램은 점수와 상관없이 부족/미지원. */
     const osUnsup = {};
+    const unsupHead = {};   /* 헤드라인용 짧은 사유 — OS 사실에 맞는 말만 쓴다 */
+    let osSoft = false;     /* “미지원”이 아니라 “제한될 수 있음”인 경우(M4 맥북·스냅드래곤 등) */
     if(osKind === 'macos'){
       fits.aaa = Math.min(fits.aaa, 22);
       fits.lol = Math.min(fits.lol, 40);
@@ -1566,9 +1578,14 @@
       osUnsup.aaa = 'macOS에서는 배그를 실행할 수 없어요(윈도우 전용)';   
       osUnsup.lol = '롤은 macOS에서도 되지만 발로란트는 안 돼요';
       osUnsup.coding = 'AI 학습(CUDA)은 제한돼요. 일반 코딩은 문제없어요';
+      unsupHead.aaa = '배그는 macOS 미지원이에요';
     } else if(P.cpu && P.cpu.arm){
-      osUnsup.aaa = 'ARM 윈도우에서는 일부 게임이 실행되지 않아요';
+      /* 스냅드래곤 X(ARM) + 윈도우 11 — macOS가 아니므로 “미지원” 대신 “제한될 수 있음”으로 말한다. */
+      osSoft = true;
+      osUnsup.aaa = 'ARM 기반 윈도우라 배그 같은 안티치트 게임은 실행이 제한될 수 있어요';
+      osUnsup.lol = '롤은 대부분 되지만 일부 안티치트는 제한될 수 있어요';
       osUnsup.coding = 'CUDA가 없어 일부 학습 프레임워크는 제한돼요';
+      unsupHead.aaa = '배그는 ARM 윈도우에서 실행이 제한될 수 있어요';
     }
 
     Object.keys(fits).forEach(k => { fits[k] = clamp(fits[k], 5, 99); });
@@ -1599,8 +1616,9 @@
     if(!P.cpu){ head = 'CPU 정보가 없어 판단을 보류했어요'; }
     else if(sel.length && osUnsup.aaa && sel.indexOf('aaa') >= 0){
       const okKeys = sortedSel.filter(k => k !== 'aaa' && lvOf(fits[k]) <= 2);
-      head = okKeys.length ? names(okKeys) + '용으로는 추천! 배그는 macOS 미지원이에요'
-        : '배그는 macOS에서 실행할 수 없어요';
+      const why = unsupHead.aaa || '배그는 이 기기에서 실행이 어려워요';
+      head = okKeys.length ? names(okKeys) + '용으로는 추천! ' + why
+        : why;
     }
     else if(sel.length){
       if(topLv <= 2){
@@ -1669,7 +1687,7 @@
       traps: traps, danger: danger, warn: warn,
       base: base, adj: adj, low: low, high: high, pv: pv, priceLine: priceLine,
       conf: conf, canJudge: conf.can, tierNote: tierNote,
-      fits: fits, best: best, worst: worst, ranked: ranked, osUnsup: osUnsup,
+      fits: fits, best: best, worst: worst, ranked: ranked, osUnsup: osUnsup, osSoft: osSoft,
       level: level, levelName: levelName, levelCls: levelCls, head: head, summary: summary,
       parts: parts, cpuScore: cpuScore, ramScore: ramScore, ssdScore: ssdScore,
       gpuScore: gpuScore, dispScore: dispScore, weightScore: weightScore, battScore: battScore,
@@ -1913,7 +1931,7 @@
       const uns = R.osUnsup && R.osUnsup[p.k];
       const hard = uns && (p.k === 'aaa' || p.k === 'lol');
       h += '<div class="pRow' + (on ? ' on' : '') + '"><span class="nm">' + p.n + '</span>';
-      h += '<span class="rs">' + esc(uns || fitReason(p.k, lv)) + '</span>' + (hard ? bdg('미지원', 0) : bdgLv(lv)) + '</div>';
+      h += '<span class="rs">' + esc(uns || fitReason(p.k, lv)) + '</span>' + (hard ? bdg(R.osSoft ? '제한' : '미지원', 0) : bdgLv(lv)) + '</div>';
     });
     h += '</div>';
     return h;
@@ -2571,7 +2589,7 @@
         const c3 = LV_HEX[lv] || ['#5B6575', '#EEF0F4'];
         const tw = 122; rr(ctx, x, y - 30, tw, 42, 12); ctx.fillStyle = c3[1]; ctx.fill();
         ctx.fillStyle = c3[0]; ctx.font = '900 22px ' + FONT; ctx.textAlign = 'center';
-        ctx.fillText(u ? '미지원' : LV_NAME[lv], x + tw / 2, y); ctx.textAlign = 'left';
+        ctx.fillText(u ? (R.osSoft ? '제한' : '미지원') : LV_NAME[lv], x + tw / 2, y); ctx.textAlign = 'left';
       };
       badge(A, colA + colW - 122); badge(B, colB + colW - 122);
       ctx.strokeStyle = '#F2F4F8'; ctx.lineWidth = 2;

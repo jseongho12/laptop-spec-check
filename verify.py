@@ -146,6 +146,61 @@ with sync_playwright() as p:
     check('1,490,000 · 2,709,000원 · 100,000 원 단위', won['1,490,000'] == 1490000 and won['2,709,000원'] == 2709000 and won['100,000'] == 100000, won)
 
     # =====================================================
+    # 0-b) P0 회귀 (v3.3) — 램 최대 용량 분리 · 360 제품군 오인 · ARM 윈도우 문구
+    # =====================================================
+    p0 = page.evaluate("""() => {
+      const S = window.__SPEC__;
+      const g = t => { const P = S.parseSpec(t);
+        return {ram:P.ram.gb, max:P.ram.max === undefined ? null : P.ram.max, ssd:P.storage.gb,
+                fam:P.family && P.family.key}; };
+      const out = {
+        paren32:  g('RAM 16GB (최대 32GB) / SSD 512GB / 윈도우11홈'),
+        paren64:  g('램 16GB (최대 64GB) SSD 512GB'),
+        onboard:  g('메모리 16GB (최대 32GB, 온보드) / SSD 1TB'),
+        onboard2: g('RAM 16GB (온보드) / SSD 512GB'),
+        slash64:  g('램: 16GB / 최대 64GB / SSD 512GB'),
+        i7_1360p: g('LG그램 16 16Z90S 인텔 코어 i7-1360P 16GB 512GB 1360 x 768'),
+        res1360:  g('16GB 512GB 1360 x 768'),
+        pro360:   g('삼성 갤럭시북5 프로360 NT960QHA 16GB 1TB'),
+        x360:     g('HP Envy x360 15 16GB 512GB'),
+        gram360:  g('LG그램 360 16T90R 16GB 512GB'),
+        hz360:    g('RTX 4060 360Hz 16GB 512GB')
+      };
+      const armP = S.parseSpec('스냅드래곤 X Elite 16GB 512GB 윈도우11홈');
+      const arm = S.analyze(armP, {purposes:['office','aaa'], price:1500000});
+      out.arm = {os: arm.osKind, head: arm.head, aaa: arm.osUnsup.aaa, soft: !!arm.osSoft,
+                 adj: arm.adj.map(a => a.label)};
+      const mac = S.analyze(S.parseSpec('애플 맥북 프로 14 M4 16GB 512GB'), {purposes:['office','aaa'], price:2000000});
+      out.mac = {head: mac.head, aaa: mac.osUnsup.aaa, soft: !!mac.osSoft};
+      const i7R = S.analyze(S.parseSpec('LG그램 16 16Z90S 인텔 코어 i7-1360P 16GB 512GB 1920x1200'), {price:1390000});
+      out.i7 = {fam: i7R.family && i7R.family.key, adj: i7R.adj.map(a => a.label), low: i7R.low, high: i7R.high};
+      return out;
+    }""")
+    check('P0 램: “RAM 16GB (최대 32GB)” → 실제 장착 16GB', p0['paren32']['ram'] == 16, p0['paren32'])
+    check('P0 램: 괄호 최대 용량은 확장값(32GB)으로 분리', p0['paren32']['max'] == 32, p0['paren32'])
+    check('P0 램: “(최대 64GB)” 괄호형 → 16GB · SSD 512GB',
+          p0['paren64']['ram'] == 16 and p0['paren64']['ssd'] == 512, p0['paren64'])
+    check('P0 램: “16GB (최대 32GB, 온보드)” → 16GB · SSD 1TB',
+          p0['onboard']['ram'] == 16 and p0['onboard']['ssd'] == 1024, p0['onboard'])
+    check('P0 램: “(온보드)” 괄호만 있어도 16GB', p0['onboard2']['ram'] == 16, p0['onboard2'])
+    check('P0 램: 기존 “램: 16GB / 최대 64GB” 계속 16GB', p0['slash64']['ram'] == 16, p0['slash64'])
+    check('P0 제품군: i7-1360P(+1360x768) → 컨버터블 아님',
+          p0['i7_1360p']['fam'] != 'convertible' and p0['i7']['fam'] != 'convertible' and p0['res1360']['fam'] != 'convertible',
+          (p0['i7_1360p']['fam'], p0['i7']['fam'], p0['res1360']['fam']))
+    check('P0 제품군: i7-1360P에 컨버터블 +30만 가산 없음',
+          not any('컨버터블' in a for a in p0['i7']['adj']), p0['i7']['adj'])
+    check('P0 제품군: 프로360·x360·그램360·360Hz',
+          p0['pro360']['fam'] == 'convertible' and p0['x360']['fam'] == 'convertible'
+          and p0['gram360']['fam'] == 'convertible' and p0['hz360']['fam'] != 'convertible',
+          (p0['pro360']['fam'], p0['x360']['fam'], p0['gram360']['fam'], p0['hz360']['fam']))
+    check('P0 OS: 스냅드래곤+윈도우11 헤드라인이 ARM 윈도우 기준',
+          p0['arm']['os'] == 'windows' and 'ARM' in p0['arm']['head'] and 'macOS' not in p0['arm']['head'], p0['arm']['head'])
+    check('P0 OS: ARM 안내 문구에 macOS 없음',
+          'macOS' not in p0['arm']['aaa'] and '제한' in p0['arm']['aaa'], p0['arm']['aaa'])
+    check('P0 OS: M4 맥북은 여전히 macOS 미지원',
+          'macOS' in p0['mac']['head'] and '미지원' in p0['mac']['head'] and not p0['mac']['soft'], p0['mac']['head'])
+
+    # =====================================================
     # 1) 랜딩
     # =====================================================
     check('title', '이 노트북, 이 가격에 사도 될까?' in page.title(), page.title())
@@ -288,6 +343,19 @@ with sync_playwright() as p:
     check('M4 롤·발로란트 안내', '발로란트' in m4body)
     page.wait_for_timeout(2700)
     page.screenshot(path=SHOT + 'laptop-v3-m4.png')
+
+    # =====================================================
+    # 6-b) P0 회귀 E2E — LG그램 i7-1360P가 컨버터블로 오인되지 않는지(화면 기준)
+    # =====================================================
+    page.click('#btnRestart'); page.wait_for_timeout(250)
+    page.fill('#inpText', 'LG그램 16 16Z90S-GA5VK 인텔 코어 i7-1360P 16GB 512GB SSD 16인치 1920x1200 윈도우11홈 1.19kg')
+    page.fill('#inpPrice', '139만')
+    page.click('#btnAnalyze'); page.wait_for_timeout(450)
+    p0e = page.evaluate("""() => { const R = window.__SPEC__.result;
+      return {fam: R.family && R.family.key, low: R.low, high: R.high,
+              adj: R.adj.map(a => a.label), body: document.getElementById('resBody').innerText}; }""")
+    check('P0 E2E: i7-1360P 그램 = 프리미엄 경량(컨버터블 아님)', p0e['fam'] == 'premium', (p0e['fam'], p0e['adj']))
+    check('P0 E2E: 결과 화면에 “컨버터블” 가산 표기 없음', '컨버터블' not in p0e['body'], p0e['adj'])
 
     # =====================================================
     # 7) 고성능 게이밍 + 함정 2개 → 성능 등급 유지
