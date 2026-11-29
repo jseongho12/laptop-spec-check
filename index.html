@@ -65,8 +65,8 @@
 
   /* ---------- cards ---------- */
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:0 16px 12px}
-  .cardTop{display:flex;align-items:center;gap:8px;margin-bottom:10px}
-  .cardTop h2{font-size:14px;font-weight:800;letter-spacing:-.03em}
+  .cardTop{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;row-gap:6px}
+  .cardTop h2{font-size:14px;font-weight:800;letter-spacing:-.03em;flex:0 0 auto}
   .cardTop .opt{margin-left:auto;font-size:11px;font-weight:700;color:var(--mute)}
   .hint{font-size:12px;color:var(--sub);line-height:1.5;margin:-4px 0 9px}
   .mini{border:1px solid var(--line);background:#fff;border-radius:9px;height:28px;padding:0 10px;
@@ -77,6 +77,11 @@
     border-radius:9px;font-size:12px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
   .pasteBtn:active{background:#E2E9FF}
   .pasteBtn svg{width:13px;height:13px}
+  .clearBtn{display:inline-flex;align-items:center;gap:3px;height:28px;padding:0 9px;margin-left:auto;
+    border:1px solid var(--line);background:#fff;border-radius:9px;
+    font-size:11.5px;font-weight:800;letter-spacing:-.02em;color:var(--sub);white-space:nowrap}
+  .clearBtn:active{background:#F2F4F8;color:var(--ink)}
+  .clearBtn svg{width:9px;height:9px;opacity:.8}
 
   textarea#inpText,textarea#inpTextB{width:100%;min-height:136px;border:1px solid var(--line);border-radius:12px;
     background:#F8F9FC;padding:12px;font-family:inherit;font-size:13.5px;line-height:1.6;color:var(--ink);
@@ -203,6 +208,40 @@
   .warnRow.warn{background:var(--l3s);color:#7A4708}
   .warnRow.info{background:#F2F5FA;color:#455063}
 
+  /* warnings accordion (v3.1) */
+  .trapBtn{height:30px;padding:0 9px 0 10px;gap:5px;border:0;font-family:inherit;touch-action:manipulation;
+    transition:transform .08s,background .15s,box-shadow .15s}
+  .trapBtn:active{transform:scale(.97);background:#F9D6D2}
+  .trapBtn .tw{font-size:9px;line-height:1;margin-top:1px;opacity:.85}
+  .trapBtn[aria-expanded="true"]{box-shadow:inset 0 0 0 1px rgba(206,43,30,.3)}
+  .warnPanel{margin-top:12px;border:1px solid #F3DAD6;border-radius:12px;background:#FFFDFC;overflow:hidden}
+  .warnPanel[hidden]{display:none}
+  .wpHead{display:flex;gap:5px;padding:8px 11px;background:#FFF6F4;border-bottom:1px solid #F7E3DF}
+  .wpTag{font-size:10px;font-weight:900;letter-spacing:-.01em;color:var(--mute);background:#fff;
+    border:1px solid var(--line);border-radius:6px;padding:2px 6px}
+  .wpTag.danger{color:var(--l4);border-color:#F3DAD6;background:#FDECEA}
+  .wpTag.warn{color:var(--l3);border-color:#F6E3C4;background:#FFF4E1}
+  .wpTag.who{font-weight:900}
+  .wpTag.who.A{color:var(--brand-d);border-color:var(--brand-line);background:#EDF1FF}
+  .wpTag.who.B{color:#A34A0A;border-color:#F6DCC8;background:#FFF0E8}
+  .wpItem{display:flex;gap:8px;padding:10px 11px;border-top:1px solid var(--line2)}
+  .wpHead + .wpItem{border-top:0}
+  .wpItem svg{width:14px;height:14px;flex:none;margin-top:2px}
+  .wpItem.danger svg{color:var(--l4)}
+  .wpItem.warn svg{color:var(--l3)}
+  .wpMain{flex:1;min-width:0}
+  .wpTitle{display:block;font-size:12.3px;font-weight:900;letter-spacing:-.02em;color:var(--ink)}
+  .wpItem.danger .wpTitle{color:#9E2015}
+  .wpItem.warn .wpTitle{color:#7A4708}
+  .wpDesc{margin-top:3px;font-size:11.6px;line-height:1.55;color:var(--body);
+    display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  .wpGo{margin-top:7px;border:0;background:transparent;padding:0;font-size:11.5px;font-weight:900;
+    letter-spacing:-.01em;color:var(--brand)}
+  .wpGo:active{opacity:.55}
+  .cmpWarn{margin:0;border:0;border-top:1px solid var(--line2);border-radius:0;background:#FFFDFC}
+  .cmpWarn .wpItem{padding:9px 12px}
+  #resBody .srow{scroll-margin-top:62px}
+
   /* price card */
   .priceCard{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px 14px;margin:20px 16px 12px}
   .pcTop{display:flex;align-items:center;gap:8px}
@@ -270,6 +309,13 @@
     opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:60;max-width:86vw;text-align:center;line-height:1.45}
   .toast.on{opacity:1;transform:translate(-50%,0)}
 
+  @media (max-width:374px){
+    .cardTop{gap:6px}
+    .cardTop h2{font-size:13px}
+    .clearBtn{padding:0 8px}
+    .pasteBtn{padding:0 9px}
+  }
+
   @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -306,9 +352,13 @@
         <div class="cardTop">
           <span class="tagA hidden" id="tagA">A</span>
           <h2 id="hA">상품 설명 붙여넣기</h2>
-          <button class="pasteBtn" id="btnPaste" type="button">
+          <button class="clearBtn hidden" id="btnClearA" type="button" aria-label="상품 설명 지우기">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            지우기
+          </button>
+          <button class="pasteBtn" id="btnPaste" type="button" aria-label="복사한 내용 붙여넣기">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="4" rx="1.4"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/></svg>
-            복사한 내용 붙여넣기
+            붙여넣기
           </button>
         </div>
         <textarea id="inpText" placeholder="예) 삼성 갤럭시북5 프로 NT960QHA-K51AG 16인치 인텔 울트라5 16GB 1TB 윈도우11홈 …"></textarea>
@@ -332,7 +382,11 @@
       <div class="card hidden" id="cardB">
         <div class="cardTop">
           <span class="tagB">B</span>
-          <h2>비교할 상품 붙여넣기</h2>
+          <h2>비교할 상품</h2>
+          <button class="clearBtn hidden" id="btnClearB" type="button" aria-label="B 상품 설명 지우기">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            지우기
+          </button>
           <button class="mini" id="btnPasteB" type="button">붙여넣기</button>
         </div>
         <textarea id="inpTextB" placeholder="두 번째 노트북의 판매 페이지 글을 붙여넣으세요"></textarea>
@@ -1624,17 +1678,87 @@
     return R.traps.filter(t => keys.indexOf(t.key) >= 0);
   }
 
+  /* ---------- 주의 이유 아코디언 (v3.1) ---------- */
+  const TRAP_PART = { cpuAmb: 1, oldCpu: 1, ram: 2, ramfix: 2, ssd: 3, hdd: 3, changed: 3, added: 3,
+    igpu: 4, nit: 5, ntsc: 5, tn: 5, os: 6, osq: 6, weight: 7, multi: 0, feel: 0 };
+
+  /* 배지에 보이는 개수 = 함정(danger) 수. 단 패널에는 확인(warn) 이유까지 함께 보여 준다 */
+  function warnList(R){ return R.traps.filter(t => t.level !== 'info'); }
+
+  function warnBadge(R, uid){
+    if(!(R.danger > 0)) return '';
+    return '<button type="button" class="trapPill trapBtn" id="warnBtn' + uid + '" data-warn-toggle="' + uid + '"' +
+      ' aria-expanded="false" aria-controls="warnPanel' + uid + '">' +
+      (R.danger >= 2 ? '함정 ' : '주의 ') + R.danger + '<span class="tw" aria-hidden="true">▾</span></button>';
+  }
+
+  function warnPanel(R, uid, inCmp){
+    const list = warnList(R);
+    if(!list.length) return '';
+    let h = '<div class="warnPanel' + (inCmp ? ' cmpWarn' : '') + '" id="warnPanel' + uid + '" hidden>';
+    h += '<div class="wpHead">';
+    if(inCmp) h += '<span class="wpTag who ' + uid + '">' + uid + '</span>';
+    if(R.danger) h += '<span class="wpTag danger">함정 ' + R.danger + '</span>';
+    if(R.warn) h += '<span class="wpTag warn">확인 ' + R.warn + '</span>';
+    h += '</div>';
+    list.forEach(t => {
+      const part = TRAP_PART[t.key] || 0;
+      h += '<div class="wpItem ' + t.level + '">' + icon(t.level) + '<div class="wpMain">' +
+        '<b class="wpTitle">' + esc(t.title) + '</b>' +
+        '<p class="wpDesc">' + esc(t.text) + '</p>' +
+        (inCmp ? '' : '<button type="button" class="wpGo" data-goto="' + (part || 'price') + '">' +
+          (part ? '해당 부품 보기 →' : '가격 항목 보기 →') + '</button>') +
+        '</div></div>';
+    });
+    return h + '</div>';
+  }
+
+  function toggleWarn(uid){
+    const btn = $('#warnBtn' + uid), panel = $('#warnPanel' + uid);
+    if(!btn || !panel) return;
+    const open = btn.getAttribute('aria-expanded') !== 'true';
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    const tw = btn.querySelector('.tw');
+    if(tw) tw.textContent = open ? '▴' : '▾';
+    panel.hidden = !open;
+    /* 비교 모드에서는 A·B 패널을 한 번에 하나만 펼친다 */
+    if(open && panel.classList.contains('cmpWarn')){
+      const other = uid === 'A' ? 'B' : 'A';
+      const ob = $('#warnBtn' + other), op = $('#warnPanel' + other);
+      if(ob && op && op.classList.contains('cmpWarn') && !op.hidden){
+        ob.setAttribute('aria-expanded', 'false');
+        const ot = ob.querySelector('.tw');
+        if(ot) ot.textContent = '▾';
+        op.hidden = true;
+      }
+    }
+  }
+
+  /* “해당 부품 보기” — 부품 8가지의 그 항목으로 스크롤 + 자동 펼침 */
+  function gotoSection(v){
+    if(v === 'price'){
+      const pc = $('#resBody .priceCard');
+      if(pc) pc.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    const row = $$('#resBody .specs .srow')[Number(v) - 1];
+    if(!row) return;
+    row.open = true;
+    row.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
   function verdictCard(R){
     const P = R.P;
     let h = '<section class="verdict">';
     h += '<div class="vTop"><span class="vKick">' + (R.sel.length ? '내 용도 기준' : '종합 판정') + '</span>';
     h += '<span class="vRight">';
-    if(R.danger > 0) h += '<span class="trapPill">' + (R.danger >= 2 ? '함정 ' : '주의 ') + R.danger + '</span>';
+    h += warnBadge(R, 'A');
     if(R.pv && (R.pv.key === 'bad' || R.pv.key === 'trap')) h += '<span class="trapPill">가격 비쌈</span>';
     else if(R.pv && R.pv.key === 'high') h += '<span class="trapPill warn">가격 높음</span>';
     h += '<span class="bdgBig ' + R.levelCls + '">' + R.levelName + '</span></span></div>';
     h += '<h2 class="vHead">' + esc(R.head) + '</h2>';
     h += '<p class="vSum">' + esc(R.summary) + '</p>';
+    h += warnPanel(R, 'A', false);
 
     h += '<div class="vFacts">';
     if(P.display.inch) h += '<span>' + fmtInch(P.display.inch) + '인치</span>';
@@ -1934,8 +2058,9 @@
     });
     const priceBadge = R => R.pv ? bdg(R.pv.label, R.pv.cls) : (R.price && !R.canJudge ? bdg('판단 보류', 0) : bdg('미입력', 0));
     h += '<div class="cmpRow"><span class="k">가격 판정</span><span class="va">' + priceBadge(A) + '</span><span class="vb">' + priceBadge(B) + '</span></div>';
-    const trapTxt = R => R.danger > 0 ? bdg('주의 ' + R.danger, 4) : R.warn > 0 ? bdg('확인 ' + R.warn, 3) : bdg('없음', 1);
-    h += '<div class="cmpRow"><span class="k">함정</span><span class="va">' + trapTxt(A) + '</span><span class="vb">' + trapTxt(B) + '</span></div>';
+    const trapTxt = (R, uid) => R.danger > 0 ? warnBadge(R, uid) : R.warn > 0 ? bdg('확인 ' + R.warn, 3) : bdg('없음', 1);
+    h += '<div class="cmpRow"><span class="k">함정</span><span class="va">' + trapTxt(A, 'A') + '</span><span class="vb">' + trapTxt(B, 'B') + '</span></div>';
+    h += warnPanel(A, 'A', true) + warnPanel(B, 'B', true);
     h += '</div>';
 
     /* 용도별 A/B */
@@ -2465,6 +2590,36 @@
     const b = ($('#inpTextB').value || '').trim().length;
     const ok = state.mode === 'compare' ? (a >= 12 && b >= 12) : a >= 12;
     $('#btnAnalyze').disabled = !ok;
+    syncClearButtons();
+  }
+
+  /* 설명이 있을 때만 “지우기” 버튼을 보인다 */
+  function syncClearButtons(){
+    [['btnClearA', '#inpText'], ['btnClearB', '#inpTextB']].forEach(p => {
+      const btn = $('#' + p[0]), ta = $(p[1]);
+      if(btn && ta) btn.classList.toggle('hidden', !($(p[1]).value || '').trim());
+    });
+  }
+
+  /* 입력칸 비우기: 설명 + 판매가 + 본문 금액 후보 + 미리보기까지 초기화 */
+  function clearField(which){
+    const isB = which === 'B';
+    const ta = isB ? $('#inpTextB') : $('#inpText');
+    ta.value = '';
+    (isB ? $('#inpPriceB') : $('#inpPrice')).value = '';
+    (isB ? $('#priceCandsB') : $('#priceCands')).innerHTML = '';
+    if(isB){
+      state.bRaw = ''; state.bPrice = null; state.bPriceTouched = false;
+      state.bP = null; state.RB = null;
+    } else {
+      state.raw = ''; state.price = null; state.priceTouched = false;
+      state.P = null; state.R = null;
+      state.overrides = {}; state.answered = {}; state.imgUrl = null;
+    }
+    showPricePrev(which);
+    updateAnalysisEnabled();
+    ta.focus();
+    toast(isB ? 'B 상품 설명과 판매가를 지웠어요' : '상품 설명과 판매가를 지웠어요. 새로 붙여넣어 주세요');
   }
 
   function knownCount(P){
@@ -2602,7 +2757,7 @@
     $('#modeCompare').setAttribute('aria-pressed', m === 'compare' ? 'true' : 'false');
     $('#cardB').classList.toggle('hidden', m !== 'compare');
     $('#tagA').classList.toggle('hidden', m !== 'compare');
-    $('#hA').textContent = m === 'compare' ? '비교할 상품 A 붙여넣기' : '상품 설명 붙여넣기';
+    $('#hA').textContent = m === 'compare' ? '비교할 상품' : '상품 설명 붙여넣기';
     $('#ctaLabel').textContent = m === 'compare' ? '두 대 비교하기' : '이 노트북 봐주기';
     state.RB = null; state.bP = null;
     updateAnalysisEnabled();
@@ -2641,6 +2796,8 @@
     $('#btnImg').addEventListener('click', saveImage);
     $('#btnPaste').addEventListener('click', () => pasteInto($('#inpText')));
     $('#btnPasteB').addEventListener('click', () => pasteInto($('#inpTextB')));
+    $('#btnClearA').addEventListener('click', () => clearField('A'));
+    $('#btnClearB').addEventListener('click', () => clearField('B'));
 
     ['naver', 'danawa', 'coupang', 'mac', 'i7'].forEach(k => {
       const btn = $('#smp' + k.charAt(0).toUpperCase() + k.slice(1));
@@ -2663,6 +2820,12 @@
     });
 
     document.addEventListener('click', e => {
+      const wt = e.target.closest('[data-warn-toggle]');
+      if(wt){ toggleWarn(wt.getAttribute('data-warn-toggle')); return; }
+
+      const gp = e.target.closest('[data-goto]');
+      if(gp){ gotoSection(gp.getAttribute('data-goto')); return; }
+
       const cand = e.target.closest('[data-price]');
       if(cand){
         const v = Number(cand.getAttribute('data-price'));
@@ -2734,7 +2897,10 @@
     setMode: setMode,
     restartApp: restartApp,
     showPricePrev: showPricePrev,
-    runAnalyze: runAnalyze
+    runAnalyze: runAnalyze,
+    clearField: clearField,
+    toggleWarn: toggleWarn,
+    gotoSection: gotoSection
   };
 
   bind();
