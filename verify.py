@@ -401,6 +401,7 @@ with sync_playwright() as p:
       btxt: document.getElementById('warnPanelB').innerText})""")
     check('비교 모드 B 배지 클릭 → B 패널 펼침 + A 접힘', cbb['b'] is False and cbb['a'] is True, (cbb['a'], cbb['b']))
     check('비교 모드 패널도 실제 이유 표시', '윈도우가 없어요' in cbb['btxt'], cbb['btxt'][:60].replace('\n', ' '))
+    page.wait_for_timeout(2600)
     page.screenshot(path=SHOT + 'laptop-v31-compare-warn.png')
 
     # ---- 상품 설명 지우기 ----
