@@ -4,7 +4,8 @@
 
 - 실행: `index.html`을 브라우저로 열면 끝 (빌드·서버·외부 요청 없음)
 - 배포: GitHub Pages — https://jseongho12.github.io/laptop-spec-check/
-- 개인정보: 붙여넣은 글은 저장하지 않고 네트워크로 보내지 않습니다 (외부 요청 0건)
+- 개인정보: 붙여넣은 글은 저장하지 않고 네트워크로 보내지 않습니다
+- 사용 통계: 웹 배포본에서만 GA4(`G-Z6GTG35X9V`)·Microsoft Clarity(`zl8nnfypdc`)로 이벤트 이름·`app_name`만 익명 전송(`file://`로 열었을 때는 로드 안 함). 붙여넣은 글·가격은 보내지 않고 Clarity 리플레이에서도 `data-clarity-mask`로 가림
 
 ## v3.2에서 바꾼 것 (UI 정리)
 

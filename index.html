@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#F5F6F8" />
-<meta name="description" content="쇼핑몰 상품 설명을 붙여넣으면 노트북 성능을 쉬운 말로 풀어주고, 내 용도에 맞는지와 가격이 적당한지 판정합니다. 붙여넣은 글은 기기 밖으로 나가지 않습니다." />
+<meta name="description" content="쇼핑몰 상품 설명을 붙여넣으면 노트북 성능을 쉬운 말로 풀어주고, 내 용도에 맞는지와 가격이 적당한지 판정합니다. 붙여넣은 글은 기기 밖으로 전송하지 않습니다." />
 <title>이 노트북, 이 가격에 사도 될까?</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232F5BFF'/%3E%3Crect x='14' y='18' width='36' height='22' rx='3' fill='%23fff'/%3E%3Crect x='18' y='44' width='28' height='4' rx='2' fill='%23fff' opacity='.7'/%3E%3C/svg%3E" />
 <style>
@@ -337,6 +337,94 @@
 
   @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
+<!-- analytics:start  GA4(G-Z6GTG35X9V)·Microsoft Clarity(zl8nnfypdc) — 웹 배포용.
+     앱인토스(.ait) 번들·file:// 로 열었을 때는 외부 스크립트를 로드하지 않습니다.
+     이벤트 이름과 app_name만 보내고, 입력한 금액·상품 문장은 보내지 않습니다. -->
+<script>
+(function () {
+  "use strict";
+  var GA_ID = "G-Z6GTG35X9V";
+  var CLARITY_ID = "zl8nnfypdc";
+  var APP_NAME = "laptop_spec_check";
+  var START_SEL = "input, textarea, select, .opt, .chip, .smp, .pasteBtn, .pChip, [data-quick], [data-w], [data-gen], [data-use], [data-age], [data-purpose], [data-open]";
+
+  function isWebPage() {
+    try {
+      if (window.AIT || window.AppsInToss || window.__APPS_IN_TOSS__) return false;
+      if (location.protocol === "file:") return false;
+      var ua = String(navigator.userAgent || "");
+      if (/AppsInToss|AppInToss|TossApp|Toss\//i.test(ua)) return false;
+      var q = String(location.search || "");
+      if (/[?&](topBar|topbar|TOPBAR)=0(&|$)/.test(q)) return false;
+      if (/[?&](ait|appInToss|appsInToss)=1(&|$)/.test(q)) return false;
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* 앱인토스·로컬에서는 아무 것도 보내지 않는다(앱 코드는 window.__track을 그냥 호출) */
+  window.__track = function () {};
+  window.__analytics = { app: APP_NAME, loaded: false };
+  if (!isWebPage()) return;
+
+  window.__track = function (name, step) {
+    var p = { app_name: APP_NAME };
+    if (typeof step === "number") p.step = step;
+    try { if (window.gtag) window.gtag("event", name, p); } catch (e) {}
+    try { if (window.clarity) window.clarity("event", name); } catch (e) {}
+  };
+  window.__analytics.loaded = true;
+
+  /* GA4 */
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { window.dataLayer.push(arguments); }
+  window.gtag = gtag;
+  gtag("js", new Date());
+  gtag("config", GA_ID);
+  var gs = document.createElement("script");
+  gs.async = true;
+  gs.src = "https://www.googletagmanager.com/gtag/js?id=" + GA_ID;
+  document.head.appendChild(gs);
+
+  /* Microsoft Clarity */
+  (function (c, l, a, r, i, t) {
+    c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
+    t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + i;
+    var f = l.getElementsByTagName(r)[0];
+    if (f && f.parentNode) f.parentNode.insertBefore(t, f);
+    else (l.head || l.documentElement).appendChild(t);
+  })(window, document, "clarity", "script", CLARITY_ID);
+
+  window.__track("app_open");
+
+  /* input_start — 첫 입력·샘플 선택 때 한 번만 */
+  var started = false;
+  function markStart() {
+    if (started) return;
+    started = true;
+    window.__track("input_start");
+    ["input", "change", "paste", "click"].forEach(function (ev) {
+      document.removeEventListener(ev, onAny, true);
+    });
+  }
+  function onAny(e) {
+    var t = e && e.target;
+    if (t && t.closest && t.closest(START_SEL)) markStart();
+  }
+  ["input", "change", "paste", "click"].forEach(function (ev) {
+    document.addEventListener(ev, onAny, true);
+  });
+
+  /* Clarity 리플레이에서 입력값·결과 금액 가리기(동적 요소 보강) */
+  function maskForClarity() {
+    var sel = "input, textarea, select, #resBody, #s3, #s4, #cardModal, #sheetCard, #sharePrev";
+    var list = document.querySelectorAll(sel);
+    for (var i = 0; i < list.length; i++) list[i].setAttribute("data-clarity-mask", "true");
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", maskForClarity);
+  else maskForClarity();
+})();
+</script>
+<!-- analytics:end -->
 </head>
 <body>
 <div class="phone">
@@ -349,7 +437,7 @@
       <span class="brand">노트북 <b>사양 번역기</b></span>
       <span class="lock">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-        기기 밖 전송 0
+        입력 정보 저장 안 함
       </span>
     </div>
   </header>
@@ -382,7 +470,7 @@
             </button>
           </div>
         </div>
-        <textarea id="inpText" placeholder="예) 삼성 갤럭시북5 프로 NT960QHA-K51AG 16인치 인텔 울트라5 16GB 1TB 윈도우11홈 …"></textarea>
+        <textarea id="inpText" placeholder="예) 삼성 갤럭시북5 프로 NT960QHA-K51AG 16인치 인텔 울트라5 16GB 1TB 윈도우11홈 …" data-clarity-mask="true"></textarea>
         <div class="smpRow">
           <span class="smpLabel">샘플</span>
           <button class="smp" id="smpNaver" type="button">갤럭시북5</button>
@@ -393,7 +481,7 @@
         </div>
         <div class="priceRow">
           <span class="pl">판매가</span>
-          <input id="inpPrice" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="판매가" />
+          <input id="inpPrice" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="판매가" data-clarity-mask="true" />
           <span class="unit">원</span>
         </div>
         <div class="pricePrev" id="pricePrev" aria-live="polite"></div>
@@ -415,10 +503,10 @@
             </button>
           </div>
         </div>
-        <textarea id="inpTextB" placeholder="두 번째 노트북의 판매 페이지 글을 붙여넣으세요"></textarea>
+        <textarea id="inpTextB" placeholder="두 번째 노트북의 판매 페이지 글을 붙여넣으세요" data-clarity-mask="true"></textarea>
         <div class="priceRow">
           <span class="pl">판매가</span>
-          <input id="inpPriceB" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="B 판매가" />
+          <input id="inpPriceB" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="B 판매가" data-clarity-mask="true" />
           <span class="unit">원</span>
         </div>
         <div class="pricePrev" id="pricePrevB" aria-live="polite"></div>
@@ -432,10 +520,11 @@
       </div>
 
       <p class="fineprint">붙여넣은 글은 이 기기 안에서만 처리하고 저장하지 않아요. 가격 기준은 2026년 11월 국내 신품·윈도우 포함 기준이에요.</p>
+      <!-- web-only:start --><p class="fineprint">방문 수·버튼 클릭 같은 사용 기록만 익명으로 집계해요(Google Analytics·Microsoft Clarity). 붙여넣은 글은 보내지 않아요.</p><!-- web-only:end -->
     </section>
 
     <!-- ============ 결과 ============ -->
-    <section id="s2" class="screen">
+    <section id="s2" class="screen" data-clarity-mask="true">
       <div id="resBody"></div>
       <div class="resFoot">
         <div class="btnRow" id="resBtns">
@@ -2418,7 +2507,7 @@
     /* 푸터 */
     ctx.fillStyle = '#A6AEBB';
     ctx.font = '600 20px ' + FONT;
-    ctx.fillText('붙여넣은 글은 기기 밖으로 나가지 않아요 · 기준 2026년 11월 국내 신품', X, 1256);
+    ctx.fillText('붙여넣은 글은 기기 밖으로 전송되지 않아요 · 기준 2026년 11월 국내 신품', X, 1256);
     ctx.fillText('결제 전 옵션(윈도우·SSD 교체)과 A/S 조건을 확인하세요', X, 1288);
   }
 
@@ -2530,7 +2619,7 @@
     }
 
     ctx.fillStyle = '#A6AEBB'; ctx.font = '600 20px ' + FONT;
-    ctx.fillText('붙여넣은 글은 기기 밖으로 나가지 않아요 · 기준 2026년 11월 국내 신품', X, 1296);
+    ctx.fillText('붙여넣은 글은 기기 밖으로 전송되지 않아요 · 기준 2026년 11월 국내 신품', X, 1296);
   }
 
   /* =========================================================
@@ -2569,6 +2658,7 @@
     $$('.screen').forEach(s => s.classList.toggle('on', s.id === id));
     $('#btnBack').classList.toggle('hidden', id !== 's2');
     $('#ctaBar').classList.toggle('hidden', id === 's2');
+    if(id === 's2') track('result_view');
     window.scrollTo(0, 0);
   }
 
@@ -2704,6 +2794,8 @@
       updateCands('B');
     }
 
+    track('calculate');
+    track('step_complete', 1);
     setScreen('s2');
     render();
   }
@@ -2719,6 +2811,7 @@
 
   /* ---------- 복사 / 이미지 ---------- */
   function copySummary(){
+    track('share_click');
     const txt = state.R ? summaryText(state.R) : '';
     if(!txt) return;
     const done = () => toast('요약을 복사했어요');
@@ -2735,6 +2828,7 @@
   }
 
   function saveImage(){
+    track('share_click');
     if(!state.R) return;
     let data;
     try {
@@ -2800,6 +2894,7 @@
 
   /* “다른 노트북 보기”: 이전 입력·가격·후보·A/B 상태를 모두 지운다 (v2는 화면만 되돌려 이전 가격이 남았다) */
   function restartApp(){
+    track('restart');
     state.raw = ''; state.price = null; state.priceTouched = false;
     state.bRaw = ''; state.bPrice = null; state.bPriceTouched = false;
     state.overrides = {}; state.answered = {}; state.imgUrl = null;
@@ -2916,6 +3011,11 @@
   }
 
   /* 테스트용 노출 */
+  /* ---------- 사용 통계(익명) 훅 ---------- */
+  function track(name, step){
+    try { if (window.__track) window.__track(name, step); } catch(e){}
+  }
+
   window.__SPEC__ = {
     parseSpec: parseSpec,
     parseWon: parseWon,
